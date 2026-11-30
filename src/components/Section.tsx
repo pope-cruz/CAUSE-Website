@@ -4,33 +4,21 @@ type SectionProps = {
   id: string;
   title: ReactNode;
   intro?: ReactNode;
-  /** Heading on the left, content on the right (from `lg` up). */
-  split?: boolean;
-  tone?: "white" | "cloud";
   children: ReactNode;
 };
 
-export function Section({ id, title, intro, split = false, tone = "white", children }: SectionProps) {
-  const headingId = `${id}-heading`;
+/** Heading on the left, content on the right from `lg` up. */
+export function Section({ id, title, intro, children }: SectionProps) {
   return (
-    <section
-      id={id}
-      aria-labelledby={headingId}
-      className={`py-20 sm:py-28 ${tone === "cloud" ? "bg-cloud" : "bg-white"}`}
-    >
-      <div
-        className={`mx-auto max-w-6xl px-5 sm:px-8 ${split ? "grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20" : ""}`}
-      >
-        <div className="max-w-2xl">
-          <h2
-            id={headingId}
-            className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-balance sm:text-5xl"
-          >
+    <section id={id} aria-labelledby={`${id}-heading`} className="page mt-24 scroll-mt-6">
+      <div className="grid gap-x-24 gap-y-8 border-t border-ink pt-6 lg:grid-cols-2">
+        <div>
+          <h2 id={`${id}-heading`} className="max-w-[18em] text-3xl font-semibold leading-tight text-balance sm:text-4xl">
             {title}
           </h2>
-          {intro ? <div className="mt-5 text-lg text-ink-soft text-pretty">{intro}</div> : null}
+          {intro ? <p className="mt-4 max-w-[34em] text-muted text-pretty">{intro}</p> : null}
         </div>
-        <div className={split ? "" : "mt-12 sm:mt-14"}>{children}</div>
+        <div>{children}</div>
       </div>
     </section>
   );

@@ -1,49 +1,91 @@
 @import "tailwindcss";
 
 /*
- * Minimal palette drawn from the official CAUSE logo: midnight field and sky
- * letters; the logo itself carries the flag colors. Text pairings meet WCAG
- * AA: sky on midnight 9.9:1, sky-deep on white 6.0:1.
+ * Charcoal canvas, ivory text, and the sky blue of the CAUSE logo as the only
+ * accent. Contrast on canvas: text 15.2:1, muted 8.9:1, sky 9.9:1.
  */
 @theme {
-  --color-midnight: #001b30;
-  --color-midnight-2: #0b2a45;
+  --color-canvas: #171a20;
+  --color-surface: #20242b;
+  --color-ink: #f3efe7;
+  --color-muted: #b4bac3;
+  --color-line: #30353e;
   --color-sky: #6dcff6;
-  --color-sky-tint: #eaf7fd;
-  --color-sky-deep: #0b6a94;
-  --color-ink: #001b30;
-  --color-ink-soft: #4a5d70;
-  --color-mist: #b9c7d4;
-  --color-line: #e3e8ee;
-  --color-cloud: #f5f7f9;
 
-  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sofia), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
 }
 
 :root {
-  color-scheme: light;
-}
-
-html {
-  scroll-behavior: smooth;
-  /* Keep anchored section headings clear of the sticky header. */
-  scroll-padding-top: 5.5rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  color-scheme: dark;
+  --t: 260ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 body {
-  background: #ffffff;
+  background: var(--color-canvas);
   color: var(--color-ink);
 }
 
+::selection {
+  background: var(--color-sky);
+  color: var(--color-canvas);
+}
+
 :focus-visible {
-  outline: 3px solid var(--color-sky);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline: 2px solid var(--color-sky);
+  outline-offset: 4px;
+}
+
+a {
+  text-decoration-color: var(--color-sky);
+  text-underline-offset: 4px;
+}
+
+/* Underlined link with an arrow, shared by the home page and the directory. */
+.more {
+  display: inline-flex;
+  gap: 0.4em;
+  position: relative;
+  padding-bottom: 3px;
+  font-weight: 600;
+}
+.more::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: calc(100% - 1.4em);
+  background: var(--color-sky);
+}
+.more::after {
+  content: "\2192" / "";
+  color: var(--color-sky);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .more::before,
+  .more::after {
+    transition: width var(--t) var(--ease), transform var(--t) var(--ease);
+  }
+}
+@media (hover: hover) {
+  a.more:hover::before {
+    width: 100%;
+  }
+  a.more:hover::after {
+    transform: translateX(3px);
+  }
+}
+
+@utility page {
+  margin-inline: auto;
+  max-width: 1440px;
+  padding-inline: 16px;
+  @media (width >= 641px) {
+    padding-inline: 40px;
+  }
+  @media (width >= 1280px) {
+    padding-inline: 56px;
+  }
 }

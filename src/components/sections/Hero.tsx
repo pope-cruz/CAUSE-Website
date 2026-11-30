@@ -1,53 +1,53 @@
-import { hero, involvement } from "@/content/site";
-import { ChevronRight, MentorIcon, OrganizationIcon, StudentIcon } from "../Icons";
+import Link from "next/link";
+import mentors from "@/content/mentors.json";
+import { hero } from "@/content/site";
 
-const icons = { mentees: StudentIcon, mentors: MentorIcon, partners: OrganizationIcon };
+const faces = mentors.filter((m) => m.photo && m.words).slice(0, 6);
+const schools = new Set(mentors.map((m) => m.school).filter(Boolean)).size;
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-heading" className="bg-midnight text-white">
-      <div className="mx-auto grid max-w-6xl gap-14 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+    <section aria-labelledby="hero-heading" className="page">
+      <div className="grid gap-x-24 gap-y-12 pt-12 lg:grid-cols-2 lg:pt-16">
         <div>
-          <h1
-            id="hero-heading"
-            className="font-display text-5xl font-semibold leading-[1.04] tracking-tight text-balance sm:text-6xl"
-          >
-            {hero.title} <span className="text-sky">{hero.titleAccent}</span>
+          <h1 id="hero-heading" className="text-5xl font-semibold leading-none tracking-tight text-balance sm:text-6xl">
+            {hero.title}
           </h1>
-          <p className="mt-6 max-w-lg text-xl text-mist text-pretty">{hero.subtitle}</p>
-          <blockquote className="mt-10 max-w-md border-l-2 border-sky pl-5">
-            <p className="text-lg font-semibold">“{hero.belief}”</p>
-            <footer className="mt-2 text-mist">— The founding belief of CAUSE Philippines</footer>
-          </blockquote>
+          <p className="mt-6 max-w-[28em] text-xl text-muted text-pretty">{hero.subtitle}</p>
+          <p className="mt-10 max-w-[24em] font-serif text-2xl leading-snug">
+            “{hero.belief}”
+            <span className="mt-2 block font-sans text-base text-muted">The founding belief of CAUSE Philippines</span>
+          </p>
+          <p className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
+            <Link href="/mentors" className="more">
+              Find a mentor
+            </Link>
+            <Link href="/#get-involved" className="more">
+              Get involved
+            </Link>
+          </p>
         </div>
 
-        <nav aria-labelledby="get-started-heading" className="self-center">
-          <h2 id="get-started-heading" className="text-lg font-semibold">
-            Get started
-          </h2>
-          <ul className="mt-4 space-y-3">
-            {involvement.map((item) => {
-              const Icon = icons[item.id as keyof typeof icons];
-              return (
-                <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    className="group flex items-center gap-4 rounded-xl bg-white p-4 text-ink ring-1 ring-black/5 transition hover:ring-2 hover:ring-sky sm:p-5"
-                  >
-                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-sky-tint text-sky-deep">
-                      <Icon className="size-6" />
-                    </span>
-                    <span className="flex-1">
-                      <span className="block text-lg font-semibold">{item.role}</span>
-                      <span className="block text-ink-soft">{item.tagline}</span>
-                    </span>
-                    <ChevronRight className="size-5 text-sky-deep transition group-hover:translate-x-0.5" />
-                  </a>
-                </li>
-              );
-            })}
+        <figure>
+          <ul className="grid grid-cols-3 gap-x-4 gap-y-5">
+            {faces.map((m) => (
+              <li key={m.id}>
+                <Link href={`/mentors#${m.id}`} className="group block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/mentors/${m.id}.jpg`} alt="" className="aspect-[4/5] w-full object-cover" />
+                  <span className="mt-2 block text-sm font-semibold leading-snug group-hover:underline">{m.name}</span>
+                  <span className="block text-sm leading-snug text-muted">{m.school}</span>
+                </Link>
+              </li>
+            ))}
           </ul>
-        </nav>
+          <figcaption className="mt-6 text-muted">
+            {mentors.length} mentors at {schools} universities are guiding this year&apos;s applicants.{" "}
+            <Link href="/mentors" className="font-semibold text-ink underline">
+              Meet them
+            </Link>
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
