@@ -27,7 +27,7 @@ export function Wordmark({ variant = "wordmark", surface = "light", className }:
       height={image.height}
       alt={
         variant === "lockup"
-          ? "CAUSE — Coalition of American University Student Experiences: Philippines"
+          ? "CAUSE: Coalition of American University Student Experiences Philippines"
           : "CAUSE Philippines"
       }
       className={className}

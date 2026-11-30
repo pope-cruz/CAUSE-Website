@@ -1,0 +1,106 @@
+.directory {
+  --photo: 170px;
+  --surface: var(--color-surface);
+  --line: var(--color-line);
+  --muted: var(--color-muted);
+  --accent: var(--color-sky);
+}
+.directory mark { background: none; color: inherit; text-decoration: underline 2px var(--accent); text-underline-offset: 4px; }
+.directory a { text-decoration-line: underline; }
+
+.directory .mast, .directory .roster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 96px; }
+.directory .mast { padding: 40px 0 8px; align-items: end; }
+.directory h1 { font-size: 3.5rem; font-weight: 600; line-height: 1; letter-spacing: -0.015em; }
+.directory .ed { margin-top: 10px; color: var(--muted); }
+.directory .find { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: end; }
+.directory .find label { display: block; font-weight: 600; margin-bottom: 6px; }
+.directory .find input { width: 100%; font-size: 1.05rem; padding: 11px 14px; border: 1px solid #6b7280; border-radius: 6px; background: var(--surface); }
+.directory .find input::placeholder { color: #8f96a1; }
+.directory .find input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+.directory .status { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; color: var(--muted); }
+.directory .linkish { cursor: pointer; color: var(--color-ink); font-weight: 600; text-decoration: underline 1px var(--accent); text-underline-offset: 4px; }
+
+.directory section { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--color-ink); }
+.directory h2 { font-size: 1.4rem; font-weight: 600; line-height: 1.2; }
+.directory h2 span { font-weight: 400; color: var(--muted); margin-left: 0.4em; }
+.directory .about { margin: 2px 0 16px; color: var(--muted); }
+
+.mentor { display: flow-root; border-top: 1px solid var(--line); padding: 28px 0 36px; scroll-margin-top: 24px; }
+.mentor > summary { display: block; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mentor > summary::-webkit-details-marker { display: none; }
+.mentor > summary:focus-visible { outline: none; }
+.mentor:has(> summary:focus-visible) { outline: 2px solid var(--accent); outline-offset: 8px; }
+.mentor .frame { float: left; width: var(--photo); aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface); }
+.mentor .photo { width: 100%; height: 100%; object-fit: cover; }
+.mentor .text { display: block; }
+.mentor .frame + .text { margin-left: calc(var(--photo) + 28px); }
+.mentor .who { display: block; font-size: 1.75rem; font-weight: 600; line-height: 1.12; letter-spacing: -0.005em; text-wrap: balance; }
+.mentor .founder { display: block; margin-top: 4px; font-weight: 600; }
+.mentor .id { display: block; margin-top: 6px; }
+.mentor .school { font-weight: 600; }
+.mentor .field { display: block; color: var(--muted); }
+.mentor .words, .mentor .why { display: block; font: 400 1.1rem/1.55 var(--font-serif); margin-top: 14px; max-width: 34em; }
+.mentor .why.help { font: inherit; color: var(--muted); }
+.mentor .more { margin-top: 14px; }
+.mentor .more .shut, .mentor[open] .more .opened, .mentor[open] .words, .mentor[open] .why { display: none; }
+.mentor[open] .more .shut { display: inline; }
+.mentor[open] .more::before { width: 100%; }
+.mentor[open] .more::after { content: none; }
+
+.mentor[open] { grid-column: 1 / -1; background: var(--surface); border-top-color: transparent; padding: 40px; margin: 8px -40px; --photo: 320px; }
+.mentor[open] .frame + .text { margin-left: calc(var(--photo) + 48px); }
+.mentor[open] .who { font-size: 2.6rem; }
+.mentor .profile { max-width: 38em; margin-top: 28px; }
+.mentor[open]:has(.frame) .profile { margin-left: calc(var(--photo) + 48px); }
+.mentor .source { margin-bottom: 10px; color: var(--muted); }
+.mentor .intro { font: 400 1.2rem/1.6 var(--font-serif); margin-bottom: 16px; }
+.mentor dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 24px; margin-top: 28px; }
+.mentor dt { color: var(--muted); }
+.mentor dd { overflow-wrap: anywhere; }
+.mentor .next { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+.mentor.wait .photo { transform: scale(1.02); }
+.mentor.wait .text { transform: translateY(6px); }
+.mentor.moving .frame { view-transition-name: portrait; }
+.mentor.moving .who { view-transition-name: who; }
+::view-transition-group(*) { animation-duration: var(--t); animation-timing-function: var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .mentor .photo, .mentor .text { transition: transform var(--t) var(--ease); }
+}
+@media (hover: hover) {
+  .mentor summary:hover .more::before { width: 100%; }
+  .mentor summary:hover .more::after { transform: translateX(3px); }
+}
+
+.directory .none { margin: 48px 0; font-size: 1.15rem; }
+.directory .none p { margin-bottom: 10px; }
+.directory .none .linkish { margin-right: 20px; }
+.directory .note { margin-top: 96px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); max-width: 70ch; }
+
+@media (max-width: 1279px) {
+  .directory .roster, .directory .mast { grid-template-columns: minmax(0, 1fr); }
+  .directory .find { margin-top: 24px; max-width: 760px; }
+  .directory .status { grid-column: 1; }
+  .mentor .text { max-width: 40em; }
+}
+@media (max-width: 640px) {
+  .directory { --photo: 96px; font-size: 16px; }
+  .directory .mast { padding-top: 24px; }
+  .directory h1 { font-size: 2.4rem; }
+  .directory .find { grid-template-columns: minmax(0, 1fr); }
+  .mentor { padding: 22px 0 26px; }
+  .mentor .frame { margin-right: 16px; }
+  .mentor .frame + .text { margin-left: 0; }
+  .mentor .who { font-size: 1.35rem; }
+  .mentor .id, .mentor .field { font-size: 0.95rem; }
+  .mentor .words, .mentor .why { clear: left; font-size: 1.05rem; padding-top: 4px; }
+  .mentor .more { clear: left; }
+  .mentor[open] { padding: 24px 16px; margin: 8px -16px; --photo: 100%; }
+  .mentor[open] .frame { float: none; margin: 0 0 20px; }
+  .mentor[open] .frame + .text, .mentor[open]:has(.frame) .profile { margin-left: 0; }
+  .mentor[open] .who { font-size: 1.9rem; }
+  .mentor .intro { font-size: 1.1rem; }
+  .mentor dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .mentor dd { margin-bottom: 10px; }
+}

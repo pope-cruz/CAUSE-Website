@@ -38,16 +38,14 @@ export const site = {
 };
 
 export const nav = [
-  { label: "About", href: "#about" },
-  { label: "Programs", href: "#programs" },
-  { label: "Impact", href: "#impact" },
-  { label: "Get Involved", href: "#get-involved" },
+  { label: "About", href: "/#about" },
+  { label: "Programs", href: "/#programs" },
+  { label: "Mentors", href: "/mentors" },
+  { label: "Get involved", href: "/#get-involved" },
 ];
 
 export const hero = {
-  title: "Opportunity should have",
-  /** Rendered in sky blue after `title`. */
-  titleAccent: "no borders.",
+  title: "Opportunity should have no borders.",
   subtitle:
     "Helping Filipino students navigate pathways to higher education around the world.",
   belief: "Talent is everywhere, but opportunity is not.",
@@ -63,7 +61,7 @@ export const milestones = [
   {
     label: "Nationwide",
     detail:
-      "Supporting students from Luzon, the Visayas, and Mindanao — not just Metro Manila.",
+      "Supporting students from Luzon, the Visayas, and Mindanao, not just Metro Manila.",
   },
   {
     label: "One-on-one",
@@ -72,7 +70,7 @@ export const milestones = [
   },
 ];
 
-/** August 2026 draft figures — awaiting team confirmation. */
+/** August 2026 draft figures, awaiting team confirmation. */
 export const metrics = [
   { value: "250+", label: "mentees connected with mentors" },
   { value: "160+", label: "mentors across 90+ universities worldwide" },
@@ -81,15 +79,13 @@ export const metrics = [
 
 export const about = {
   history: [
-    "CAUSE Philippines was co-founded by Janelle Perez, Rafael Santiago, and Philippe Bungabong — three students who graduated from high school in 2018 and received scholarships to pursue college in the United States.",
+    "CAUSE Philippines was co-founded by Janelle Perez, Rafael Santiago, and Philippe Bungabong, three students who graduated from high school in 2018 and received scholarships to pursue college in the United States.",
     "They connected through a shared passion for educational equity and the belief that talent is everywhere but opportunity is not. Through their initiative, the Coalition of American University Student Experiences Philippines was created, committed to helping low-income Filipino students receive a quality college education around the globe.",
   ],
-  belief: "Where a student comes from should",
-  /** Rendered in sky blue after `belief`. */
-  beliefAccent: "not determine how far they can go.",
+  belief: "Where a student comes from should not determine how far they can go.",
   /** Who CAUSE serves, from the Aug 2026 values copy. */
   reach:
-    "Different issues permeate different communities, so we support students from all over the country — not just in the capital, but also in far-flung provinces where problems often remain unattended.",
+    "Different issues permeate different communities, so we support students from all over the country: not just in the capital, but also in far-flung provinces where problems often remain unattended.",
 };
 
 export const programs = [
@@ -97,7 +93,7 @@ export const programs = [
     id: "mentorship",
     title: "Mentorship",
     summary:
-      "Individualized college application mentorship. Each mentee works with mentors who have gone through the process themselves — from building a school list to submitting applications and weighing offers.",
+      "Individualized college application mentorship. Each mentee works with mentors who have gone through the process themselves, from building a school list to submitting applications and weighing offers.",
   },
   {
     id: "workshops",
@@ -119,9 +115,9 @@ export const programs = [
   },
   {
     id: "outreach",
-    title: "Community & Outreach",
+    title: "Community and Outreach",
     summary:
-      "School and community outreach that brings information about studying abroad to students who might not otherwise hear about it — especially outside Metro Manila.",
+      "School and community outreach that brings information about studying abroad to students who might not otherwise hear about it, especially outside Metro Manila.",
   },
 ];
 
@@ -148,7 +144,7 @@ export const journey = [
   },
 ];
 
-/** Examples of historical mentee admissions — never present these as partners. */
+/** Examples of historical mentee admissions; never present these as partners. */
 export const universities = [
   "Harvard University",
   "Massachusetts Institute of Technology",
@@ -184,25 +180,16 @@ export const collaborations = [
 export const involvement = [
   {
     id: "mentees",
-    role: "Student",
-    tagline: "Applying to universities abroad",
-    title: "For students",
     heading: "Become a mentee",
-    body: "If you are a Filipino high school student hoping to study abroad — especially if cost feels like a barrier — CAUSE mentorship and webinars are for you.",
+    body: "If you are a Filipino high school student hoping to study abroad, especially if cost feels like a barrier, CAUSE mentorship and webinars are for you.",
   },
   {
     id: "mentors",
-    role: "Mentor",
-    tagline: "Studying at a university and ready to help",
-    title: "For university students",
     heading: "Become a mentor",
     body: "Studying at a university in the Philippines or abroad? Share what you learned with the next generation of applicants.",
   },
   {
     id: "partners",
-    role: "Organization",
-    tagline: "Supporting Filipino students together",
-    title: "For organizations",
     heading: "Partner with us",
     body: "Schools, nonprofits, and organizations that share our mission can work with CAUSE on outreach, sessions, and student support.",
   },

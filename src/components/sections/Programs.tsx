@@ -5,21 +5,22 @@ export function Programs() {
   return (
     <Section
       id="programs"
-      split
-      tone="cloud"
       title="Guidance at every step of applying abroad."
       intro="Individual mentorship, paired with open sessions anyone can learn from."
     >
-      <ul className="divide-y divide-line border-y border-line">
+      <ul>
         {programs.map((program) => (
-          <li key={program.id} id={program.id} className="py-8">
-            <h3 className="font-display text-2xl font-semibold">{program.title}</h3>
-            <p className="mt-2 text-ink-soft text-pretty">{program.summary}</p>
+          <li key={program.id} id={program.id} className="border-t border-line py-7 first:border-t-0 first:pt-0">
+            <h3 className="text-2xl font-semibold">{program.title}</h3>
+            <p className="mt-2 max-w-[34em] text-muted text-pretty">{program.summary}</p>
             {program.topics ? (
-              <p className="mt-4 text-[0.95rem] text-ink-soft">
-                <span className="font-semibold text-ink">Topics: </span>
-                {program.topics.join(" · ")}
-              </p>
+              <ul className="mt-4 columns-1 gap-x-8 sm:columns-2">
+                {program.topics.map((topic) => (
+                  <li key={topic} className="break-inside-avoid py-1">
+                    {topic}
+                  </li>
+                ))}
+              </ul>
             ) : null}
           </li>
         ))}
