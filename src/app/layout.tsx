@@ -8,10 +8,8 @@ import "./globals.css";
 const sofia = Sofia_Sans({ variable: "--font-sofia", subsets: ["latin"] });
 const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"] });
 
-// Link previews need an address that resolves. On Vercel this is the production domain (a custom one once attached).
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : (process.env.SITE_URL ?? "http://localhost:3000");
+// Link previews need an address that resolves, and causephilippines.org does not yet (README, Outstanding confirmations).
+const siteUrl = process.env.VERCEL ? "https://cause-website-three.vercel.app" : (process.env.SITE_URL ?? "http://localhost:3000");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

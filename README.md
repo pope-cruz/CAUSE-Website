@@ -48,8 +48,8 @@ Upload the contents of `out/` to any static host.
   (e.g. `/CAUSE-Website`), add `basePath` to `next.config.ts` first.
 
 Social previews need absolute URLs on a domain that resolves. On Vercel the
-site uses the project's production domain (`VERCEL_PROJECT_PRODUCTION_URL`),
-which becomes the custom domain once one is attached. Elsewhere, set `SITE_URL`
+site uses https://cause-website-three.vercel.app (`layout.tsx`) until
+causephilippines.org works. Elsewhere, set `SITE_URL`
 (e.g. `SITE_URL=https://example.org npm run build`); it defaults to
 `http://localhost:3000`.
 
@@ -222,9 +222,9 @@ Before launch, the CAUSE team should confirm:
    currently run.
 7. **Founders.** Names only, shown with initials. Add photos or bios only with
    each founder's permission.
-8. **Production domain.** The Vercel project sets `SITE_URL` to
-   causephilippines.org, which does not resolve yet. The build now ignores it on
-   Vercel; remove it there, or attach the domain to the project.
+8. **Production domain.** The Vercel project points at causephilippines.org,
+   which has no DNS yet. Once it serves the site, switch the Vercel address in
+   `layout.tsx` back to `SITE_URL`.
 
 ## Assets needed
 
