@@ -390,15 +390,19 @@ export function Directory() {
     }
     const linked = () => byId.get(decodeURIComponent(location.hash.slice(1))) ?? null;
 
-    people.forEach(({ el }) =>
+    function shut(el: HTMLDetailsElement) {
+      if (history.state?.profile) return history.back();
+      history.replaceState(null, "", location.pathname + location.search);
+      close(el);
+    }
+    people.forEach(({ el }) => {
       listen(el.querySelector("summary")!, "click", (e) => {
         e.preventDefault();
-        if (!el.open) return open(el, el.querySelector("summary"));
-        if (history.state?.profile) return history.back();
-        history.replaceState(null, "", location.pathname + location.search);
-        close(el);
-      }),
-    );
+        if (el.open) shut(el);
+        else open(el, el.querySelector("summary"));
+      });
+      listen(el.querySelector(".x")!, "click", () => shut(el));
+    });
     listen<MouseEvent>(document, "click", (e) => {
       const target = e.target as Element;
       const opener = target.closest<HTMLAnchorElement>("a[data-open]");

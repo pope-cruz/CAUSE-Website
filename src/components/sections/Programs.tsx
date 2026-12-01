@@ -5,7 +5,7 @@ export function Programs() {
   return (
     <Section
       id="programs"
-      title="Guidance at every step of applying abroad."
+      title="One-on-one mentors, open webinars, outreach outside Metro Manila."
       intro={<p className="text-muted">Individual mentorship, paired with open sessions anyone can learn from.</p>}
     >
       <ul className="grid gap-x-12 gap-y-10 md:grid-cols-3">

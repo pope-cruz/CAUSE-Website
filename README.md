@@ -62,7 +62,10 @@ Switches at the top of that file control content that still needs sign-off:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `SHOW_UNCONFIRMED_METRICS` | `false` | When `true`, the impact strip shows the August 2026 figures (250+ mentees, 160+ mentors, 90+ universities, $13.2M in reported scholarships) with a "not independently audited" note. When `false`, the home page shows only counts computed from `mentors.json` (mentors, universities) and the founding year. |
+| `SHOW_UNCONFIRMED_METRICS` | `true` | When `true`, the admissions band shows the August 2026 figures in `reported` (250+ mentees, 160+ mentors at 90+ universities, $13.2M in scholarships reported by mentees) as one sentence with a note that they are reported, not audited. When `false`, the sentence is left out. |
+| `hero` | Ayen Rodrigo | `hero.mentor` is the mentor shown large in the hero, over their campus photograph; `hero.from` is the hometown from their own introduction. The portrait is `public/mentors/<id>-large.jpg` (760 by 950). |
+| `featuredSchools` | 20 names | Best-known universities first; sets the order of the admissions band's list of mentors' schools. |
+| `quotedMentors` | 3 ids | Mentors quoted on the home page; their first names make the section's heading. |
 | `CONTACT_EMAIL` | `null` | When set, each "Get involved" card gets a `mailto:` link. Until then, cards say that applications will be announced through official CAUSE channels. |
 | `OFFICIAL_LINKS` | `[]` | Verified social or web links shown in the footer. |
 | `gallery` | `[]` | Photos for the Impact section. Put files in `public/photos/` and list each one with `src` and descriptive `alt` text. |
@@ -112,10 +115,8 @@ A campus photograph sits behind the opening and changes to whichever campus the
 globe lands on, with its credit underneath. Below the opening, a pinned tour
 walks through three campuses (`TOUR` in `page.tsx`) with their mentors, and a
 "Skip to the list" link beside the count jumps past it; both hide while a search
-or university filter is active. The home page hero has the same backdrop: it
-opens on the campus of the first mentor shown and fades to another mentor's
-campus when a visitor points at or tabs to them (`CampusBackdrop.tsx`), loading
-each photo only then. Backdrops use the 1600px
+or university filter is active. The home page hero has the same kind of
+backdrop, showing the lead mentor's campus. Backdrops use the 1600px
 `public/campuses/<id>-wide.jpg` files, made by `fetch_campuses.py --wide` for
 photos whose original is at least 1600px wide (`photo.wide` in
 `campuses.json`).
@@ -137,8 +138,9 @@ wherever it appears. The CAUSE team's fetch script refreshes the file; check a
 new school's coordinates and photo by hand before publishing.
 
 The address bar keeps `q`, `school`, and `campus` in step with the search, the
-university filter, and the open campus; `#<id>` opens a profile and Back closes
-it. Land outlines come from `world-atlas` (Natural Earth, public domain): the
+university filter, and the open campus; `#<id>` opens a profile and Back or its close button
+shuts it. An open profile shows the mentor's campus photograph behind its
+heading, credited at the end of the profile. Land outlines come from `world-atlas` (Natural Earth, public domain): the
 coarse outline is drawn into the page at build time, and the detailed one loads
 only when the globe is zoomed in.
 
@@ -155,12 +157,16 @@ third-party content first, then add the file and an entry.
 
 ## Page structure
 
-The home page runs, top to bottom: the hero (title, counts from the mentor
-list, six mentor portraits over a campus photograph); About, with the reach map;
-Programs, with the four steps of mentorship; mentor quotes; Guides; where
-mentees have been admitted and the organizations CAUSE has worked with; and Get
-involved, two full-bleed campus photographs for mentees (UP Diliman) and
-mentors (Penn), each credited, then partners and the one application notice.
+The home page runs, top to bottom: the hero (title, "Browse mentors", and one
+mentor, `hero.mentor`, with portrait, school, class year, and their own words, in
+front of their campus); About, with the reach map;
+Programs, with the four steps of mentorship; mentor quotes; Guides; an ivory band
+with the reported figures, logos of universities where mentees have been
+admitted, the 18 best-known schools where this year's mentors study (each linked
+to the directory filtered to that school), and the organizations CAUSE has
+worked with; and
+Get involved, two full-bleed campus photographs for mentees (Columbia) and
+mentors (MIT), each credited, then partners and the one application notice.
 Anchors: `#about`, `#programs` (`#mentorship`, `#workshops`, `#outreach`,
 `#how-it-works`), `#voices`, `#guides`, `#impact`, `#get-involved` (`#mentees`,
 `#mentors`, `#partners`).
@@ -171,6 +177,13 @@ to each campus abroad, on a Natural Earth projection centered on the Pacific.
 The land is served separately as `/world.svg` (`src/app/world.svg/route.ts`) so
 it stays out of the page's HTML. The lines draw out once when the map scrolls
 into view, unless the visitor prefers reduced motion.
+
+Logos (`Impact.tsx`) are the Wikidata logo (P154) of each university, kept only
+when Commons lists an open license, sized by shape so wordmarks and crests
+carry similar weight, and credited beneath. The CAUSE team's local
+`fetch_logos.py` trims them to 120px tall PNGs in `public/logos/` and writes
+`src/content/logos.json`; only the logos the page shows are kept. A school
+without a usable logo is shown by name.
 
 `/mentors` is the directory. The header collapses into a disclosure menu on small screens.
 There is also a custom 404 page.
@@ -224,8 +237,8 @@ Before launch, the CAUSE team should confirm:
 
 1. **Impact figures.** 250+ mentees, 160+ mentors, 90+ universities, and
    $13.2M (₱630M) in reported scholarship awards since 2018 come from the
-   August 2026 draft and are not audited. They stay hidden until
-   `SHOW_UNCONFIRMED_METRICS` is turned on.
+   August 2026 draft and are not audited. They are shown in the admissions band
+   with a note saying so; set `SHOW_UNCONFIRMED_METRICS` to `false` to hide them.
 2. **Official contact address.** Choose the address to publish for mentee,
    mentor, and partner inquiries, then set `CONTACT_EMAIL`.
 3. **Official social links.** Facebook (facebook.com/CAUSEPhilippines) is listed

@@ -9,11 +9,11 @@
  */
 
 /**
- * Impact figures from the August 2026 About Us draft. They have NOT been
- * independently audited. Keep this `false` until the CAUSE team confirms the
- * numbers; until then the home page shows only counts taken from the mentor list.
+ * Impact figures from the August 2026 About Us draft, shown as one sentence in
+ * the admissions section with a "not independently audited" note. Set to
+ * `false` to leave them out.
  */
-export const SHOW_UNCONFIRMED_METRICS = false;
+export const SHOW_UNCONFIRMED_METRICS = true;
 
 /**
  * Official public contact address. Leave `null` until the team confirms which
@@ -48,16 +48,44 @@ export const nav = [
 ];
 
 export const hero = {
-  title: "Opportunity should have no borders.",
-  subtitle:
-    "Helping Filipino students navigate pathways to higher education around the world.",
+  title: "Ask the Filipino students who are already there.",
+  /** The mentor shown large in the hero, with their campus behind them. */
+  mentor: "aryenne-ysabelle-rodrigo",
+  /** Hometown, from the mentor's own introduction. */
+  from: "Davao de Oro",
 };
 
 /** August 2026 draft figures, awaiting team confirmation. */
-export const metrics = [
-  { value: "250+", label: "mentees connected with mentors" },
-  { value: "160+", label: "mentors across 90+ universities worldwide" },
-  { value: "$13.2M", label: "in scholarship awards reported by mentees since 2018" },
+export const reported = {
+  text: "Since 2018: 250+ mentees connected with mentors, 160+ mentors at 90+ universities, and $13.2M in scholarships reported by mentees.",
+  note: "As reported by CAUSE Philippines (August 2026); not independently audited.",
+};
+
+/** Mentors quoted on the home page. */
+export const quotedMentors = ["carl-audric-guia", "matt-angelo-sareno", "kyle-andrew-abello"];
+
+/** Schools put first wherever the site shows only some, in this order. */
+export const featuredSchools = [
+  "Harvard University",
+  "Massachusetts Institute of Technology",
+  "Stanford University",
+  "Princeton University",
+  "Yale University",
+  "Columbia University",
+  "University of Pennsylvania",
+  "California Institute of Technology",
+  "University of Cambridge",
+  "Brown University",
+  "Dartmouth College",
+  "Duke University",
+  "New York University",
+  "University of Notre Dame",
+  "Vanderbilt University",
+  "Georgia Institute of Technology",
+  "Williams College",
+  "Amherst College",
+  "Smith College",
+  "Wesleyan University",
 ];
 
 export const about = {
@@ -65,7 +93,7 @@ export const about = {
     "CAUSE Philippines was co-founded by Janelle Perez, Rafael Santiago, and Philippe Bungabong, three students who graduated from high school in 2018 and received scholarships to pursue college in the United States.",
     "They connected through a shared passion for educational equity and the belief that talent is everywhere but opportunity is not. Through their initiative, the Coalition of American University Student Experiences Philippines was created, committed to helping low-income Filipino students receive a quality college education around the globe.",
   ],
-  belief: "Where a student comes from should not determine how far they can go.",
+  title: "Started in 2018 by three Filipino scholarship students.",
   /** Who CAUSE serves, from the Aug 2026 values copy. */
   reach:
     "Different issues permeate different communities, so we support students from all over the country: not just in the capital, but also in far-flung provinces where problems often remain unattended.",

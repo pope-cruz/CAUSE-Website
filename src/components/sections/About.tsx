@@ -7,7 +7,7 @@ export function About() {
     <Section
       id="about"
       surface
-      title={about.belief}
+      title={about.title}
       intro={
         <>
           <div className="space-y-5 font-serif text-xl leading-relaxed">

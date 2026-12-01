@@ -7,7 +7,7 @@ const [mentees, mentors, partners] = involvement;
 const panels = [
   {
     ...mentees,
-    campus: "university-of-the-philippines-diliman",
+    campus: "columbia-university",
     links: [
       { href: "/mentors", label: "Find a mentor" },
       { href: "/#guides", label: "Browse the guides" },
@@ -15,7 +15,7 @@ const panels = [
   },
   {
     ...mentors,
-    campus: "university-of-pennsylvania",
+    campus: "massachusetts-institute-of-technology",
     links: [{ href: "/guides/career-basics.pdf", label: "Read the Career Basics guide" }],
   },
 ].map((p) => ({ ...p, photo: campuses.find((c) => c.id === p.campus)!.photo!, school: campuses.find((c) => c.id === p.campus)!.school }));

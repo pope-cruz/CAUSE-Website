@@ -15,7 +15,7 @@ const PROGRAM_EMAIL = "causeph@gmail.com";
 // The mentor at the top of the page; scripts/build_directory_site.py exports a larger portrait for them.
 const LEAD = "alyza-mari-mendoza";
 // Campuses the scrolling tour stops at; each needs a wide photo in campuses.json.
-const TOUR = ["Harvard University", "University of the Philippines Diliman", "New York University Abu Dhabi"];
+const TOUR = ["Harvard University", "Massachusetts Institute of Technology", "Columbia University"];
 
 type Mentor = (typeof mentors)[number];
 type Campus = (typeof campuses)[number];
@@ -154,6 +154,7 @@ function Entry({ m }: { m: Mentor }) {
     ["Email", m.email && <a href={`mailto:${m.email}`}>{m.email}</a>],
     ["Facebook", m.facebook && <a href={m.facebook} rel="noopener">Facebook profile</a>],
   ];
+  const campus = campuses.find((c) => c.school === m.school);
   return (
     <details className="mentor" id={m.id} data-search={`${m.search} ${m.class}`} data-help={m.expertise.join("|")} data-school={m.school}>
       <summary>
@@ -179,8 +180,16 @@ function Entry({ m }: { m: Mentor }) {
           </span>
         </span>
       </summary>
+      {campus?.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="campus" src={`/campuses/${campus.id}${campus.photo.wide ? "-wide" : ""}.jpg`} alt="" loading="lazy" decoding="async" />
+      ) : null}
+      <button type="button" className="x" aria-label={`Close ${m.name}'s profile`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 5l14 14M19 5 5 19" />
+        </svg>
+      </button>
       <div className="profile">
-        {m.intro.length ? <p className="source">In their own words, written for an earlier CAUSE directory</p> : null}
         {m.intro.map((p) => (
           <p className="intro" key={p.slice(0, 40)}>
             {p}
@@ -198,6 +207,11 @@ function Entry({ m }: { m: Mentor }) {
           Questions about the program go to{" "}
           <a href={`mailto:${PROGRAM_EMAIL}?subject=${encodeURIComponent(`Mentor directory: ${m.name}`)}`}>{PROGRAM_EMAIL}</a>.
         </p>
+        {campus?.photo ? (
+          <p className="credit">
+            {campus.school}. Photo: <a href={campus.photo.url}>{campus.photo.artist}</a>, {campus.photo.license}
+          </p>
+        ) : null}
       </div>
     </details>
   );

@@ -1,71 +1,68 @@
 import Link from "next/link";
 import campuses from "@/content/campuses.json";
 import mentors from "@/content/mentors.json";
-import { hero, site } from "@/content/site";
-import { CampusBackdrop, type CampusPhoto } from "../CampusBackdrop";
+import { hero } from "@/content/site";
 
-const faces = mentors.filter((m) => m.photo && m.words).slice(0, 6);
+const lead = mentors.find((m) => m.id === hero.mentor)!;
+const campus = campuses.find((c) => c.school === lead.school)!;
+const photo = campus.photo!;
 const schools = new Set(mentors.map((m) => m.school).filter(Boolean)).size;
-// Campuses of the mentors shown, in order; the first is the opening photograph.
-const photos: CampusPhoto[] = faces.flatMap((m) => {
-  const c = campuses.find((x) => x.school === m.school);
-  return c?.photo?.wide ? [{ id: c.id, school: c.school, artist: c.photo.artist, license: c.photo.license, url: c.photo.url }] : [];
-}).filter((p, i, all) => all.findIndex((x) => x.id === p.id) === i);
-
-const figures = [
-  { value: mentors.length, label: "mentors this year" },
-  { value: schools, label: "universities" },
-  { value: site.founded, label: "founded" },
-];
+const profile = `/mentors#${lead.id}`;
 
 export function Hero() {
   return (
     <section id="hero" aria-labelledby="hero-heading" className="page relative">
-      <div className="grid gap-x-20 gap-y-12 pt-12 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
-        <div className="flex flex-col">
-          <h1 id="hero-heading" className="text-6xl font-semibold leading-[0.95] tracking-tight text-balance sm:text-7xl xl:text-8xl">
+      <div className="grid gap-x-16 gap-y-12 pt-10 sm:pt-14 lg:grid-cols-[1fr_minmax(0,27rem)] lg:items-end lg:pt-20 xl:grid-cols-[1fr_minmax(0,30rem)]">
+        <div className="lg:self-start">
+          <h1 id="hero-heading" className="max-w-[11em] text-5xl font-semibold leading-[0.98] tracking-tight text-balance sm:text-7xl xl:text-8xl">
             {hero.title}
           </h1>
-          <p className="mt-8 max-w-[26em] text-xl text-pretty sm:text-2xl">{hero.subtitle}</p>
-          <p className="mt-10 flex flex-wrap gap-x-10 gap-y-4 text-lg">
-            <Link href="/mentors" className="more">
-              Find a mentor
+          <p className="mt-7 max-w-[30em] text-lg text-pretty sm:text-2xl">
+            CAUSE mentors are {mentors.length} Filipino students and graduates at {schools} universities. Find one at a school you are
+            curious about and message them directly.
+          </p>
+          <p className="mt-9 flex flex-wrap items-baseline gap-x-10 gap-y-4">
+            <Link href="/mentors" className="more text-2xl sm:text-3xl">
+              Browse mentors
             </Link>
-            <Link href="/#get-involved" className="more">
+            <Link href="/#get-involved" className="more text-lg">
               Get involved
             </Link>
           </p>
-          <dl className="mt-14 grid max-w-[34rem] grid-cols-3 gap-x-6 border-t border-ink/30 pt-6 lg:mt-auto">
-            {figures.map((f) => (
-              <div key={f.label} className="flex flex-col-reverse justify-end">
-                <dt className="mt-1">{f.label}</dt>
-                <dd className="font-serif text-4xl leading-none sm:text-6xl">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
 
-        <figure>
-          <ul className="grid grid-cols-3 gap-x-4 gap-y-5 md:grid-cols-6 lg:grid-cols-3">
-            {faces.map((m) => (
-              <li key={m.id}>
-                <Link href={`/mentors#${m.id}`} className="group block" data-campus={photos.find((p) => p.school === m.school)?.id}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/mentors/${m.id}.jpg`} alt="" className="aspect-[4/5] w-full object-cover" />
-                  <span className="mt-2 block text-sm font-semibold leading-snug group-hover:underline">{m.name}</span>
-                  <span className="block text-sm leading-snug text-muted">{m.school}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <figcaption className="mt-6">
-            <Link href="/mentors" className="more">
-              Meet all {mentors.length} mentors
+        <figure className="sm:grid sm:grid-cols-[minmax(0,20rem)_1fr] sm:items-end sm:gap-x-10 lg:block">
+          <Link href={profile} tabIndex={-1} aria-hidden="true" className="block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/mentors/${lead.id}-large.jpg`} alt="" width={760} height={950} fetchPriority="high" className="aspect-[4/5] w-full object-cover" />
+          </Link>
+          <figcaption className="mt-5 sm:mt-0 lg:mt-5">
+            <p className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+              <Link href={profile} className="hover:underline">
+                {lead.name}
+              </Link>
+            </p>
+            <p className="mt-1 text-lg">
+              {lead.school}, Class of {lead.class}
+            </p>
+            <p className="text-muted">
+              {lead.majors.join(" and ")}. From {hero.from}.
+            </p>
+            <blockquote className="mt-5 font-serif text-xl leading-snug text-pretty">&ldquo;{lead.words}&rdquo;</blockquote>
+            <Link href={profile} className="more mt-5">
+              Read her profile
             </Link>
           </figcaption>
         </figure>
       </div>
-      {photos.length ? <CampusBackdrop photos={photos} /> : null}
+
+      <div className="backdrop" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="in" src={`/campuses/${campus.id}-wide.jpg`} alt="" fetchPriority="high" />
+      </div>
+      <p className="credit mt-8 text-right">
+        {campus.school}. Photo: <a href={photo.url}>{photo.artist}</a>, {photo.license}
+      </p>
     </section>
   );
 }

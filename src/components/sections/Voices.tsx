@@ -1,13 +1,14 @@
 import Link from "next/link";
 import mentors from "@/content/mentors.json";
+import { quotedMentors } from "@/content/site";
 import { Section } from "../Section";
 
-// Chosen for what they offer applicants without a head start; the hero shows other mentors.
-const voices = ["carl-audric-guia", "matt-angelo-sareno", "jeff-winxin-collado"].map((id) => mentors.find((m) => m.id === id)!);
+const voices = quotedMentors.map((id) => mentors.find((m) => m.id === id)!);
+const names = voices.map((m) => m.name.split(" ")[0]);
 
 export function Voices() {
   return (
-    <Section id="voices" surface title="Mentors who have been where you are.">
+    <Section id="voices" surface title={`${names.slice(0, -1).join(", ")}, and ${names.at(-1)}, in their own words.`}>
       <ul className="grid gap-x-12 gap-y-14 lg:grid-cols-3">
         {voices.map((m) => (
           <li key={m.id}>

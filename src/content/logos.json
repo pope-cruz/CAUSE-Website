@@ -1,0 +1,83 @@
+[
+ {
+  "name": "Harvard University",
+  "id": "harvard-university",
+  "width": 476,
+  "file": "Harvard University logo.svg",
+  "artist": "Pierre la Rose",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Harvard_University_logo.svg"
+ },
+ {
+  "name": "Massachusetts Institute of Technology",
+  "id": "massachusetts-institute-of-technology",
+  "width": 227,
+  "file": "MIT 2023 red logo.svg",
+  "artist": "Matthew Carter and others, owned by Massachusetts Institute of Technology",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:MIT_2023_red_logo.svg"
+ },
+ {
+  "name": "New York University",
+  "id": "new-york-university",
+  "width": 351,
+  "file": "Nyu short color.svg",
+  "artist": "New York University",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Nyu_short_color.svg"
+ },
+ {
+  "name": "Princeton University",
+  "id": "princeton-university",
+  "width": 476,
+  "file": "Princeton text logo.svg",
+  "artist": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Princeton_text_logo.svg"
+ },
+ {
+  "name": "Stanford University",
+  "id": "stanford-university",
+  "width": 571,
+  "file": "Stanford wordmark (2012).svg",
+  "artist": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Stanford_wordmark_(2012).svg"
+ },
+ {
+  "name": "Wesleyan University",
+  "id": "wesleyan-university",
+  "width": 571,
+  "file": "Wesleyan University logo.svg",
+  "artist": "Unknown",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Wesleyan_University_logo.svg"
+ },
+ {
+  "name": "Yale University",
+  "id": "yale-university",
+  "width": 114,
+  "file": "Yale University Shield 1.svg",
+  "artist": "Yale University",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Yale_University_Shield_1.svg"
+ },
+ {
+  "name": "University of Cambridge",
+  "id": "university-of-cambridge",
+  "width": 595,
+  "file": "University of Cambridge logo.png",
+  "artist": "Dm980cam",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:University_of_Cambridge_logo.png"
+ },
+ {
+  "name": "Smith College",
+  "id": "smith-college",
+  "width": 1384,
+  "file": "Smith college textlogo.svg",
+  "artist": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Smith_college_textlogo.svg"
+ }
+]
