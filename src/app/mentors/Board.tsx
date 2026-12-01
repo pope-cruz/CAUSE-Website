@@ -3,10 +3,13 @@ import campuses from "@/content/campuses.json";
 import mentors from "@/content/mentors.json";
 import { land } from "./earth";
 import { Print } from "./Print";
+import { Pennant, school } from "./schools";
 import { Sequence } from "./Sequence";
 
 // The prints in the box, front first; scripts/build_directory_site.py exports a -large portrait for each.
 const PRINTS = ["euclid-soringa", "davis-nicholo-magpantay", "john-reymond-logan"];
+// Pennants on the cork, each from a university where CAUSE mentors study.
+const PENNANTS = ["Harvard University", "Yale University", "Princeton University", "Stanford University"];
 
 // A Pacific map from the Philippines to California, drawn once at build time.
 const [W, H] = [600, 400];
@@ -54,10 +57,18 @@ export function Board({ universities }: { universities: number }) {
 
         {places.map((p) =>
           p.photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={p.id} className="snap" data-school={p.school} src={`/campuses/${p.id}.jpg`} alt="" loading="lazy" decoding="async" />
+            <figure key={p.id} className="snap" data-school={p.school} aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/campuses/${p.id}.jpg`} alt="" loading="lazy" decoding="async" />
+              <figcaption>{school(p.school).short}</figcaption>
+            </figure>
           ) : null,
         )}
+        <div className="pennants">
+          {PENNANTS.map((name) => (
+            <Pennant key={name} name={name} />
+          ))}
+        </div>
         <div className="map">
           <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
             <path className="grid" d={path(geoGraticule10()) ?? ""} />

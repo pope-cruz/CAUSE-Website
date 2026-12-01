@@ -1,11 +1,13 @@
 import { geoGraticule10, geoPath } from "d3-geo";
 import type { Metadata } from "next";
+import { Caveat, Graduate } from "next/font/google";
 import campuses from "@/content/campuses.json";
 import mentors from "@/content/mentors.json";
 import { Board } from "./Board";
 import { Directory } from "./Directory";
 import { HOME, LIGHT, SHADE, land, orthographic } from "./earth";
 import { Print, initials } from "./Print";
+import { Badge, Pennant } from "./schools";
 import "./board.css";
 import "./directory.css";
 
@@ -15,6 +17,10 @@ export const metadata: Metadata = {
 };
 
 const PROGRAM_EMAIL = "causeph@gmail.com";
+
+// The handwriting on the board, and the varsity letters on its pennants.
+const hand = Caveat({ variable: "--font-hand", subsets: ["latin", "latin-ext"] });
+const felt = Graduate({ variable: "--font-felt", subsets: ["latin"], weight: "400" });
 
 type Mentor = (typeof mentors)[number];
 type Campus = (typeof campuses)[number];
@@ -96,6 +102,7 @@ function CampusPanel({ c }: { c: Campus }) {
           Campus photo: <a href={c.photo.url}>{c.photo.artist}</a>, {c.photo.license}
         </p>
       ) : null}
+      <Pennant name={c.school} />
     </section>
   );
 }
@@ -145,6 +152,7 @@ function Entry({ m }: { m: Mentor }) {
             <span className="shut">Close profile</span>
           </span>
         </span>
+        {m.school ? <Badge name={m.school} /> : null}
       </summary>
       <button type="button" className="x" aria-label={`Close ${m.name}'s profile`}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -193,7 +201,7 @@ function Entry({ m }: { m: Mentor }) {
 
 export default function MentorsPage() {
   return (
-    <div className="directory page" data-view="list">
+    <div className={`directory page ${hand.variable} ${felt.variable}`} data-view="list">
       <Board universities={counts.size} />
       <header className="mast" id="find">
         <h2>Find a mentor</h2>

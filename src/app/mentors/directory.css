@@ -30,7 +30,7 @@
 .directory h2 span { font-weight: 400; color: var(--muted); margin-left: 0.4em; }
 
 /* Red tacks for paper, a sun-yellow one for the navy placards. */
-:is(.mast, .stage, .slip, .atlas, .mentor, .note, .none)::before,
+:is(.mast, .world .stage, .slip, .atlas, .mentor, .note, .none)::before,
 :is(.mast, .mentor[open])::after {
   content: "";
   position: absolute;
@@ -44,8 +44,8 @@
   background: radial-gradient(circle at 35% 30%, #ff9b92, var(--red) 45%, #7a0d10);
   box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.4);
 }
-.tag::before { content: ""; position: absolute; top: 9px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, var(--sun) 45%, #9c7410); box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.45); }
-.mast::before { left: 6%; }
+.group .tag::before { content: ""; position: absolute; top: 9px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, var(--sun) 45%, #9c7410); box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.45); }
+.directory .mast::before { left: 6%; }
 .directory .mast::after { left: 94%; }
 .mentor[open]::before { left: 30%; }
 .mentor[open]::after { left: 70%; }
@@ -64,7 +64,7 @@
   rotate: -0.6deg;
   scroll-margin-top: 24px;
 }
-.directory .mast > h2 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.01em; }
+.directory .mast > h2 { font: 700 3.2rem/1 var(--font-hand); }
 .directory .find { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; margin-top: 34px; }
 .directory .find label { display: block; font-weight: 700; margin-bottom: 6px; }
 .directory :is(.find, .atlas) input { width: 100%; font-size: 1.05rem; padding: 11px 14px; border: 1.5px solid rgba(19, 37, 79, 0.55); border-radius: 2px; background: #fffdf6; color: var(--navy); }
@@ -117,7 +117,7 @@
 /* A paper slip pinned above each stack with the campus name and its count. */
 .stacks { grid-area: stacks; min-width: 0; }
 .slip { position: relative; display: inline-block; max-width: 100%; padding: 20px 18px 12px; background: var(--paper); color: var(--navy); box-shadow: var(--lift); rotate: -1.2deg; }
-.campus h2 { font-size: 1.45rem; font-weight: 800; text-wrap: balance; overflow-wrap: anywhere; }
+.campus h2 { font: 700 2.1rem/1.02 var(--font-hand); text-wrap: balance; overflow-wrap: anywhere; }
 .campus .tally { margin-top: 2px; color: var(--pencil); }
 .campus[data-id=""] .tally { max-width: 22em; color: var(--navy); font: 400 1.15rem/1.45 var(--font-serif); }
 /* A small stack of the same prints the corkboard uses, with a snapshot of the campus tucked in behind. */
@@ -127,16 +127,17 @@
 .pile .print { align-self: start; transform-origin: 50% 100%; }
 .pile .print[hidden] { display: none; }
 .pile .print[aria-hidden] { cursor: pointer; }
-.pile .print .name { font-size: 1.2rem; }
+.pile .print .name { font-size: 1.6rem; }
 .campus:not(.ready) .pile > * { visibility: hidden; }
 .campus .turn { display: inline-flex; margin-top: 22px; padding: 6px; background: var(--paper); color: var(--navy); box-shadow: var(--lift); }
 .campus .turn button:hover:not(:disabled) { background: rgba(19, 37, 79, 0.08); }
 .campus .count { font-weight: 700; }
 .campus .credit { display: table; margin-top: 16px; padding: 3px 9px; background: var(--paper); color: var(--pencil); rotate: 0.8deg; box-shadow: 0 1px 3px rgba(40, 20, 0, 0.3); }
+.campus > .pennant { width: min(240px, 80%); margin-top: 30px; rotate: -5deg; }
 
 /* The index of universities, on a ruled card: a compact semi-condensed face, counts in tabular figures. */
 .atlas { position: relative; grid-area: atlas; min-width: 0; padding: 30px 22px 18px; background: var(--card); box-shadow: var(--lift); rotate: 0.5deg; font-family: var(--font-index), var(--font-sans); }
-.atlas h2 { font-family: var(--font-sans); font-size: 1.15rem; padding-bottom: 8px; border-bottom: 1.5px solid var(--red); }
+.atlas h2 { font: 700 2rem/1 var(--font-hand); padding-bottom: 6px; border-bottom: 1.5px solid var(--red); }
 .atlas label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .atlas input { margin-top: 12px; font-family: var(--font-sans); }
 .atlas ul { margin-top: 8px; columns: 15rem 3; column-gap: 32px; }
@@ -164,13 +165,13 @@
 [data-view="campuses"] :is(.none, .group:not(:has(.mentor[open])), .group > :not(.roster), .roster > :not([open])) { display: none; }
 .directory .group { margin-top: 72px; }
 /* Each section's name on a navy placard, pinned crooked like the one on the board. */
-.tag { position: relative; display: inline-block; max-width: 100%; padding: 28px 26px 18px; background: var(--navy); color: #fbf3df; rotate: -1.4deg; box-shadow: var(--lift); }
-.tag h2 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.01em; }
-.tag h2 span { color: var(--sun); font-weight: 700; }
-.tag .about { margin-top: 4px; font: 400 1.05rem/1.4 var(--font-serif); color: #e9dfc6; }
+.group .tag { position: relative; display: inline-block; max-width: 100%; padding: 28px 26px 18px; background: var(--navy); color: #fbf3df; rotate: -1.4deg; box-shadow: var(--lift); }
+.group .tag h2 { font: 700 2.5rem/1 var(--font-hand); }
+.group .tag h2 span { color: var(--sun); font-weight: 700; }
+.group .tag .about { margin-top: 4px; font: 400 1.05rem/1.4 var(--font-serif); color: #e9dfc6; }
 .directory .roster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 48px; align-items: start; margin-top: 40px; }
 
-/* A mentor on a postcard, hanging from its tack, each at its own small angle. */
+/* A mentor on a postcard, hanging from its tack at its own small angle, written on in ink, with the school's button pinned to a corner. */
 .mentor {
   position: relative;
   display: flow-root;
@@ -196,12 +197,14 @@
 .mentor .blank { display: grid; place-items: center; height: 100%; color: #6b6253; font: 400 calc(var(--photo) * 0.3)/1 var(--font-serif); letter-spacing: 0.04em; }
 .mentor .text { display: block; }
 .mentor .frame + .text { margin-left: calc(var(--photo) + 24px); }
-.mentor .who { display: block; font-size: 1.6rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; color: var(--navy); text-wrap: balance; overflow-wrap: anywhere; }
+.mentor .who { display: block; font: 700 2.25rem/1 var(--font-hand); color: var(--navy); text-wrap: balance; overflow-wrap: anywhere; }
 .mentor .founder { display: block; margin-top: 4px; font-weight: 700; color: var(--red); }
-.mentor .id { display: block; margin-top: 5px; font: italic 400 1.05rem/1.35 var(--font-serif); color: var(--pencil); }
+.mentor .id { display: block; margin-top: 4px; font: 500 1.4rem/1.15 var(--font-hand); color: var(--pencil); }
 .mentor .school { font-weight: 400; }
 .mentor .field { display: block; margin-top: 2px; color: var(--pencil); }
 .mentor .words, .mentor .why { display: block; font: 400 1.08rem/1.55 var(--font-serif); margin-top: 12px; max-width: 34em; }
+.mentor .words { font: 500 1.45rem/1.25 var(--font-hand); color: var(--navy); }
+.mentor .badge { right: -14px; bottom: -16px; rotate: calc(var(--tilt, 0deg) * -8); }
 .mentor .why.help { font: inherit; color: var(--pencil); }
 .mentor .more { margin-top: 12px; color: var(--navy); font-weight: 700; }
 .mentor .more .shut, .mentor[open] .more .opened, .mentor[open] .words, .mentor[open] .why { display: none; }
@@ -222,8 +225,8 @@
   transform-origin: left center;
 }
 .mentor[open] > summary .text { padding-right: 48px; }
-.mentor[open] .who { font-size: 2.4rem; line-height: 1.05; letter-spacing: -0.015em; }
-.mentor[open] .id { font-size: 1.15rem; }
+.mentor[open] .who { font-size: 3.2rem; }
+.mentor[open] .id { font-size: 1.55rem; }
 .mentor[open] .field { display: none; }
 .mentor[open] .x { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; }
 .mentor .x svg { width: 22px; height: 22px; fill: none; stroke: var(--navy); stroke-width: 2; }
@@ -241,7 +244,7 @@
 .mentor .next { grid-column: 1 / -1; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); }
 
 /* Rows below the fold arrive once: the crop opens and the photo settles. Names never move. */
-.tag.wait { opacity: 0; }
+.group .tag.wait { opacity: 0; }
 .mentor.wait .frame { clip-path: inset(5% 6%); }
 .mentor.wait .photo { transform: scale(1.025); }
 /* Coming back from a profile marks where the student left off. */
@@ -252,7 +255,7 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tag { transition: opacity var(--reveal) var(--ease); }
+  .group .tag { transition: opacity var(--reveal) var(--ease); }
   .mentor .frame { transition: clip-path var(--reveal) var(--ease); }
   .mentor .photo { transition: transform var(--reveal) var(--ease); }
   .mentor { transition: rotate 320ms var(--ease); }
@@ -281,27 +284,30 @@
 @media (max-width: 640px) {
   .directory { --photo: 92px; font-size: 16px; }
   .directory .mast { margin-top: 48px; padding: 30px 18px 0; rotate: -0.4deg; background-position: 0 80px, 0 81px, 0 0; background-size: 100% 1.5px, 100% calc(100% - 81px), auto; }
-  .directory .mast > h2 { font-size: 1.8rem; }
+  .directory .mast > h2 { font-size: 2.6rem; }
   .directory .find { grid-template-columns: minmax(0, 1fr); margin-top: 30px; }
   .views { gap: 24px; }
   .world { margin-top: 40px; }
   .sky { border-width: 8px; }
   .pile { width: min(72%, 16rem); }
-  .tag { padding: 26px 18px 14px; }
-  .tag h2 { font-size: 1.45rem; }
+  .group .tag { padding: 26px 18px 14px; }
+  .group .tag h2 { font-size: 2.1rem; }
   .directory .roster { gap: 32px; margin-top: 32px; }
   .roster > .mentor { rotate: calc(var(--tilt) * 0.5); }
   .mentor { padding: 24px 16px 20px; }
   .mentor .frame { margin-right: 14px; }
   .mentor .frame + .text { margin-left: 0; }
-  .mentor .who { font-size: 1.3rem; }
-  .mentor .id, .mentor .field { font-size: 0.95rem; }
+  .mentor .who { font-size: 1.85rem; }
+  .mentor .id { font-size: 1.25rem; }
+  .mentor .field { font-size: 0.95rem; }
   .mentor .words, .mentor .why { clear: left; font-size: 1.05rem; padding-top: 4px; }
+  .mentor .words { font-size: 1.35rem; }
+  .mentor .badge { width: 58px; right: -8px; }
   .mentor .more { clear: left; }
   .mentor[open] { --photo: 84px; padding: 32px 18px 26px; }
   .mentor[open] .frame + .text { display: flow-root; margin-left: 0; }
-  .mentor[open] .who { font-size: 1.7rem; }
-  .mentor[open] .id { font-size: 1.05rem; }
+  .mentor[open] .who { font-size: 2.4rem; }
+  .mentor[open] .id { font-size: 1.35rem; }
   .mentor .profile { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
   .mentor .intro { font-size: 1.1rem; }
   .mentor .subjects > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }

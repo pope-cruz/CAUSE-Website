@@ -54,7 +54,7 @@
 .roam:hover { background: #fff; }
 .board :focus-visible { outline-color: var(--navy); outline-offset: 3px; }
 
-/* The folded map, and a snapshot of the front mentor's campus pinned on the open cork below the placard. */
+/* The folded map, and a snapshot of the front mentor's campus pinned on the open cork below the placard, its name written on it. */
 .map { position: absolute; z-index: 2; right: var(--edge); top: var(--top); width: var(--map); aspect-ratio: 3 / 2; background: var(--sun); rotate: 1.6deg; box-shadow: 0 2px 3px rgba(20, 12, 0, 0.3), 0 14px 26px -12px rgba(40, 20, 0, 0.5); }
 .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map .land { fill: var(--navy); }
@@ -71,12 +71,22 @@
 .pin .head, .brass, .label i { background: radial-gradient(circle at 35% 30%, #ff9b92, var(--red) 45%, #7a0d10); box-shadow: 2px 4px 4px rgba(0, 0, 0, 0.4); }
 .pin .head { left: -9px; top: -11px; width: 18px; height: 18px; opacity: 0; scale: 1.6; }
 .pin.on .head { opacity: 1; scale: 1; }
-.pin .tag, .label { padding: 4px 9px; background: var(--paper); color: var(--navy); font-size: 0.9rem; font-weight: 700; line-height: 1.2; text-decoration: underline 1.5px var(--red); text-underline-offset: 3px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); visibility: hidden; opacity: 0; }
+.pin .tag, .label { padding: 3px 10px 5px; background: var(--paper); color: var(--navy); font: 700 1.3rem/1.05 var(--font-hand); text-decoration: underline 1.5px var(--red); text-underline-offset: 3px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); visibility: hidden; opacity: 0; }
 .pin .tag { position: absolute; top: 15px; left: -12px; white-space: nowrap; rotate: -1.6deg; }
 .pin[data-side="left"] .tag { left: auto; right: -12px; }
 .pin.named .tag, .label.named { visibility: visible; opacity: 1; }
 .pin .tag:hover, .label:hover { background: #fff; }
-.board .snap { position: absolute; z-index: 1; left: calc(var(--edge) + 3vw); bottom: calc(var(--ledge) + 8svh); width: min(17vw, 250px); aspect-ratio: 4 / 3; object-fit: cover; border: 7px solid var(--paper); rotate: -4deg; box-shadow: 0 2px 3px rgba(20, 12, 0, 0.3), 0 12px 20px -10px rgba(40, 20, 0, 0.5); opacity: 0; }
+.board .snap { position: absolute; z-index: 1; left: calc(var(--edge) + 3vw); bottom: calc(var(--ledge) + 6svh); width: min(17vw, 250px); padding: 8px 8px 0; background: var(--paper); rotate: -4deg; box-shadow: 0 2px 3px rgba(20, 12, 0, 0.3), 0 12px 20px -10px rgba(40, 20, 0, 0.5); opacity: 0; }
+.board .snap img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.board .snap figcaption { padding: 6px 4px 10px; font: 700 1.6rem/1 var(--font-hand); color: var(--navy); text-align: center; }
+/* Pennants, pinned overlapping on the cork below the brass pin. */
+.pennants { position: absolute; z-index: 2; right: calc(var(--edge) + 1vw); bottom: calc(var(--ledge) + 4svh); display: grid; width: min(20vw, 290px, (var(--h) - var(--ledge) - var(--top) - var(--map) * 0.667 - 110px) * 0.85); }
+.pennants .pennant { width: 88%; }
+.pennants .pennant + .pennant { margin-top: -5%; }
+.pennants .pennant:nth-child(1) { rotate: -7deg; }
+.pennants .pennant:nth-child(2) { rotate: 4deg; margin-left: 12%; }
+.pennants .pennant:nth-child(3) { rotate: -2deg; margin-left: 3%; }
+.pennants .pennant:nth-child(4) { rotate: 5deg; margin-left: 9%; }
 .board .snap.on { opacity: 1; }
 /* The brass pin the thread turns around, on the open cork below the map. */
 .brass { position: absolute; z-index: 9; right: calc(var(--edge) + var(--map) * 0.62); top: calc(var(--top) + var(--map) * 0.667 + 64px); width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1c2, #c9a04a 45%, #6e521a); }
@@ -89,8 +99,7 @@
 .wall.front { z-index: 9; background: linear-gradient(#20376d, var(--navy) 40%); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.16), 0 8px 10px -6px rgba(0, 0, 0, 0.6); }
 
 /*
- * A print, wherever it appears: paper border, the portrait, and a caption in two voices,
- * the name in the sans at full weight and the school and class set like a photograph's caption.
+ * A print, wherever it appears: paper border, the portrait, and the name, school, and class written on the margin.
  */
 .print { --p: 12px; --accent: var(--red); position: relative; padding: var(--p) var(--p) calc(var(--p) * 1.2); background: var(--paper); color: #1d2027; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 22px -8px rgba(10, 8, 4, 0.55); }
 .print::after { content: ""; position: absolute; inset: 0; background: #0b1631; opacity: var(--shade, 0); pointer-events: none; }
@@ -98,12 +107,32 @@
 .print img, .print .blank { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
 .print .blank { display: grid; place-items: center; background: #e6dfcf; color: #6b6253; font: 400 clamp(2.5rem, 8vw, 4rem)/1 var(--font-serif); letter-spacing: 0.04em; }
 .print figcaption { padding-top: calc(var(--p) * 1.1); }
-.print .name { display: block; font-size: 1.3rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; color: var(--navy); }
-.print .where { display: block; margin-top: 3px; font: italic 400 1rem/1.3 var(--font-serif); color: var(--pencil); text-wrap: balance; }
+.print .name { display: block; font: 700 1.85rem/1 var(--font-hand); text-wrap: balance; overflow-wrap: anywhere; color: var(--navy); }
+.print .where { display: block; margin-top: 4px; font: 500 1.3rem/1.1 var(--font-hand); color: var(--pencil); text-wrap: balance; }
 .print .meet { display: inline-block; margin-top: 8px; padding: 2px 0; color: var(--navy); font-weight: 700; text-decoration: underline 2px var(--red); text-underline-offset: 4px; }
 .print .meet:hover { text-decoration-thickness: 3px; }
 .print .tack { position: absolute; z-index: 1; top: calc(var(--p) / 2 - 6px); right: 7%; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9b92, var(--red) 45%, #7a0d10); box-shadow: 1px 2px 2px rgba(0, 0, 0, 0.4); }
 .print :focus-visible { outline-color: var(--navy); }
+
+/* Merch: a felt pennant (schools.tsx), tacked at its sleeve, and a domed pinback button. */
+.pennant { display: block; height: auto; overflow: visible; filter: drop-shadow(0 2px 1.5px rgba(20, 12, 0, 0.35)) drop-shadow(0 10px 8px rgba(40, 20, 0, 0.28)); }
+.pennant text { font-family: var(--font-felt), var(--font-sans); }
+.badge {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  aspect-ratio: 1;
+  padding: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.5), transparent 40%), var(--felt);
+  box-shadow: inset 0 0 0 4px var(--felt), inset 0 0 0 5.5px var(--letters), inset 0 -5px 8px rgba(0, 0, 0, 0.25), 0 2px 2px rgba(20, 12, 0, 0.35), 0 6px 10px -2px rgba(40, 20, 0, 0.35);
+  color: var(--letters);
+  font: 800 var(--size, 13px)/1 var(--font-index), var(--font-sans);
+  text-align: center;
+  text-wrap: balance;
+}
 
 .board .print { position: absolute; z-index: 4; left: calc(var(--cx) - var(--w) / 2); bottom: calc(var(--base) + var(--lip) - var(--m)); width: var(--w); padding: var(--p) var(--p) var(--m); transform-origin: 50% 100%; }
 .board .print figcaption { padding-bottom: calc(var(--p) * 1.2); }
@@ -151,18 +180,19 @@
   .go { flex-wrap: nowrap; gap: 10px; margin-top: 14px; }
   .seek { padding: 10px 16px; font-size: 1.05rem; white-space: nowrap; }
   .roam { padding: 9px 12px; white-space: nowrap; }
-  .map, .board .snap, .brass, .ledge .credit { display: none; }
-  .print .name { font-size: 1.1rem; }
-  .print .where { font-size: 0.9rem; }
+  .map, .board .snap, .pennants, .brass, .ledge .credit { display: none; }
+  .print .name { font-size: 1.5rem; }
+  .print .where { font-size: 1.15rem; }
   .print .meet { margin-top: 6px; }
-  .label { font-size: 0.85rem; }
+  .label { font-size: 1.15rem; }
   .ledge { justify-content: center; }
   .turn { gap: 10px; }
   .turn button { width: 52px; height: 44px; }
 }
 @media (641px <= width) { .label { display: none; } }
-/* Short screens leave no open cork under the placard for the snapshot. */
+/* Short screens leave no open cork under the placard for the snapshot, and narrow or short ones none beside the box for the pennants. */
 @media (641px <= width) and (height < 820px) { .board .snap { display: none; } }
+@media (width < 1100px), (height < 800px) { .pennants { display: none; } }
 /* Short phones keep the print clear of the two ways in: the year steps aside and the placard tightens. */
 @media (width < 641px) and (height < 720px) {
   .board .stage { --w: min(60vw, (var(--h) - 380px) * 0.72); }
