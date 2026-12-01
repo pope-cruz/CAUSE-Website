@@ -31,7 +31,7 @@
 
 /* Red tacks for paper, a sun-yellow one for the navy placards. */
 :is(.mast, .world .stage, .slip, .atlas, .mentor, .note, .none)::before,
-:is(.mast, .mentor[open])::after {
+:is(.mast, .mentor[open], .mentor[data-pin="pair"])::after {
   content: "";
   position: absolute;
   z-index: 2;
@@ -49,6 +49,12 @@
 .directory .mast::after { left: 94%; }
 .mentor[open]::before { left: 30%; }
 .mentor[open]::after { left: 70%; }
+/* A postcard's own pin, from a mixed tin, wherever it went in; some got two, some got tape instead. */
+.directory .mentor::before, .directory .mentor::after { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--pin, var(--red)) 40%, white), var(--pin, var(--red)) 45%, color-mix(in srgb, var(--pin, var(--red)) 50%, black)); }
+.mentor:not([open])::before { left: var(--pin-x, 50%); }
+.mentor[data-pin="pair"]:not([open])::before { left: 9%; }
+.mentor[data-pin="pair"]:not([open])::after { left: 91%; }
+.mentor[data-pin="tape"]:not([open])::before { top: -13px; width: 104px; height: 28px; margin-left: -52px; border-radius: 0; background: var(--tape); box-shadow: none; clip-path: var(--torn); rotate: calc(var(--lean, 0deg) * 4); }
 
 /* The search, on a ruled index card with its red heading line. */
 .directory .mast {
@@ -116,7 +122,7 @@
 
 /* A paper slip pinned above each stack with the campus name and its count. */
 .stacks { grid-area: stacks; min-width: 0; }
-.slip { position: relative; display: inline-block; max-width: 100%; padding: 20px 18px 12px; background: var(--paper); color: var(--navy); box-shadow: var(--lift); rotate: -1.2deg; }
+.slip { position: relative; display: inline-block; max-width: 100%; padding: 20px 18px 12px; background: var(--paper); color: var(--navy); box-shadow: var(--lift); rotate: var(--slip, -1.2deg); }
 .campus h2 { font: 700 2.1rem/1.02 var(--font-hand); text-wrap: balance; overflow-wrap: anywhere; }
 .campus .tally { margin-top: 2px; color: var(--pencil); }
 .campus[data-id=""] .tally { max-width: 22em; color: var(--navy); font: 400 1.15rem/1.45 var(--font-serif); }
@@ -133,7 +139,7 @@
 .campus .turn button:hover:not(:disabled) { background: rgba(19, 37, 79, 0.08); }
 .campus .count { font-weight: 700; }
 .campus .credit { display: table; margin-top: 16px; padding: 3px 9px; background: var(--paper); color: var(--pencil); rotate: 0.8deg; box-shadow: 0 1px 3px rgba(40, 20, 0, 0.3); }
-.campus > .pennant { width: min(240px, 80%); margin-top: 30px; rotate: -5deg; }
+.campus > .pennant { width: min(240px, 80%); margin: 30px 0 0 var(--flag-x, 0); rotate: var(--flag, -5deg); }
 
 /* The index of universities, on a ruled card: a compact semi-condensed face, counts in tabular figures. */
 .atlas { position: relative; grid-area: atlas; min-width: 0; padding: 30px 22px 18px; background: var(--card); box-shadow: var(--lift); rotate: 0.5deg; font-family: var(--font-index), var(--font-sans); }
@@ -169,6 +175,7 @@
 .group .tag h2 { font: 700 2.5rem/1 var(--font-hand); }
 .group .tag h2 span { color: var(--sun); font-weight: 700; }
 .group .tag .about { margin-top: 4px; font: 400 1.05rem/1.4 var(--font-serif); color: #e9dfc6; }
+.group ~ .group .tag { max-width: 94%; margin-left: 5%; rotate: 1.2deg; }
 .directory .roster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 48px; align-items: start; margin-top: 40px; }
 
 /* A mentor on a postcard, hanging from its tack at its own small angle, written on in ink, with the school's button pinned to a corner. */
@@ -180,14 +187,18 @@
   color: #1d2027;
   box-shadow: var(--lift);
   rotate: var(--tilt, 0deg);
-  transform-origin: 50% 13px;
+  transform-origin: var(--pin-x, 50%) 13px;
   scroll-margin-top: 24px;
 }
-.roster > .mentor:nth-child(5n + 1) { --tilt: -1deg; }
-.roster > .mentor:nth-child(5n + 2) { --tilt: 0.7deg; }
-.roster > .mentor:nth-child(5n + 3) { --tilt: 0.3deg; }
-.roster > .mentor:nth-child(5n + 4) { --tilt: -0.5deg; }
-.roster > .mentor:nth-child(5n) { --tilt: 1.1deg; }
+.roster > .mentor:not([open]) { width: var(--w, 100%); justify-self: var(--self, start); translate: var(--dx, 0) var(--dy, 0); }
+.mentor[data-paper="white"] { background: #fdfcf7; }
+.mentor[data-paper="manila"] { background: #ecdcb4; }
+.mentor[data-paper="ruled"] {
+  background:
+    linear-gradient(var(--red), var(--red)) 0 21px / 100% 1px no-repeat,
+    repeating-linear-gradient(transparent 0 27px, var(--rule) 27px 28px) 0 22px / 100% calc(100% - 22px) no-repeat,
+    #fbf8ee;
+}
 .mentor > summary { display: block; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mentor > summary::-webkit-details-marker { display: none; }
 .mentor > summary:focus-visible { outline: none; }
@@ -197,14 +208,14 @@
 .mentor .blank { display: grid; place-items: center; height: 100%; color: #6b6253; font: 400 calc(var(--photo) * 0.3)/1 var(--font-serif); letter-spacing: 0.04em; }
 .mentor .text { display: block; }
 .mentor .frame + .text { margin-left: calc(var(--photo) + 24px); }
-.mentor .who { display: block; font: 700 2.25rem/1 var(--font-hand); color: var(--navy); text-wrap: balance; overflow-wrap: anywhere; }
+.mentor .who { display: block; font: 700 2.25rem/1 var(--font-hand); color: var(--ink, var(--navy)); text-wrap: balance; overflow-wrap: anywhere; rotate: var(--lean, 0deg); transform-origin: left center; }
 .mentor .founder { display: block; margin-top: 4px; font-weight: 700; color: var(--red); }
 .mentor .id { display: block; margin-top: 4px; font: 500 1.4rem/1.15 var(--font-hand); color: var(--pencil); }
 .mentor .school { font-weight: 400; }
 .mentor .field { display: block; margin-top: 2px; color: var(--pencil); }
 .mentor .words, .mentor .why { display: block; font: 400 1.08rem/1.55 var(--font-serif); margin-top: 12px; max-width: 34em; }
-.mentor .words { font: 500 1.45rem/1.25 var(--font-hand); color: var(--navy); }
-.mentor .badge { right: -14px; bottom: -16px; rotate: calc(var(--tilt, 0deg) * -8); }
+.mentor .words { font: 500 1.45rem/1.25 var(--font-hand); color: var(--ink, var(--navy)); }
+.mentor .badge { left: var(--bx); top: var(--by); translate: -50% -50%; rotate: var(--bt); }
 .mentor .why.help { font: inherit; color: var(--pencil); }
 .mentor .more { margin-top: 12px; color: var(--navy); font-weight: 700; }
 .mentor .more .shut, .mentor[open] .more .opened, .mentor[open] .words, .mentor[open] .why { display: none; }
@@ -293,7 +304,7 @@
   .group .tag { padding: 26px 18px 14px; }
   .group .tag h2 { font-size: 2.1rem; }
   .directory .roster { gap: 32px; margin-top: 32px; }
-  .roster > .mentor { rotate: calc(var(--tilt) * 0.5); }
+  .roster > .mentor:not([open]) { width: max(95%, var(--w, 100%)); rotate: calc(var(--tilt) * 0.5); translate: calc(var(--dx, 0px) * 0.35) calc(var(--dy, 0px) * 0.5); }
   .mentor { padding: 24px 16px 20px; }
   .mentor .frame { margin-right: 14px; }
   .mentor .frame + .text { margin-left: 0; }
@@ -302,7 +313,7 @@
   .mentor .field { font-size: 0.95rem; }
   .mentor .words, .mentor .why { clear: left; font-size: 1.05rem; padding-top: 4px; }
   .mentor .words { font-size: 1.35rem; }
-  .mentor .badge { width: 58px; right: -8px; }
+  .mentor .badge { width: 58px; padding: 7px; left: clamp(22px, var(--bx), calc(100% - 22px)); font-size: calc(var(--size) * 0.84); }
   .mentor .more { clear: left; }
   .mentor[open] { --photo: 84px; padding: 32px 18px 26px; }
   .mentor[open] .frame + .text { display: flow-root; margin-left: 0; }
@@ -314,4 +325,4 @@
   .mentor .side { margin-top: 24px; padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--line); }
 }
 /* An open profile lies straight, whatever its place in the list. */
-.directory .roster > .mentor[open] { rotate: none; }
+.directory .roster > .mentor[open] { rotate: none; translate: none; }

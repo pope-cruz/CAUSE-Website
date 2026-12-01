@@ -9,6 +9,9 @@
   --red: #d8232a;
   --paper: #f8f4ea;
   --pencil: #4f5461; /* secondary text on paper, 7:1 */
+  /* Masking tape: translucent, a little warm, torn at both ends. */
+  --tape: linear-gradient(rgba(255, 255, 255, 0.3), rgba(120, 90, 40, 0.08)), rgba(232, 220, 186, 0.84);
+  --torn: polygon(2% 0, 98% 0, 100% 16%, 97% 32%, 100% 48%, 97% 64%, 100% 80%, 98% 100%, 2% 100%, 0 84%, 3% 68%, 0 52%, 3% 36%, 0 20%);
 }
 .board {
   --head: 73px; /* the site header above the board */
@@ -47,6 +50,7 @@
 .placard .org { color: var(--sun); font-weight: 700; font-size: 1.05rem; }
 .placard h1 { margin-top: 4px; font-size: clamp(2.5rem, 4.4vw, 4.1rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.02em; }
 .placard .lede { margin-top: 16px; font: 400 1.1rem/1.45 var(--font-serif); text-wrap: pretty; }
+.placard .badge { right: -30px; bottom: -22px; rotate: 13deg; }
 .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 30px; }
 .seek { padding: 13px 24px; background: var(--sun); border: 2px solid var(--navy); color: var(--navy); font-size: 1.25rem; font-weight: 800; }
 .roam { padding: 9px 14px; background: var(--paper); border: 1px solid rgba(19, 37, 79, 0.45); color: var(--navy); font-weight: 700; }
@@ -76,17 +80,16 @@
 .pin[data-side="left"] .tag { left: auto; right: -12px; }
 .pin.named .tag, .label.named { visibility: visible; opacity: 1; }
 .pin .tag:hover, .label:hover { background: #fff; }
-.board .snap { position: absolute; z-index: 1; left: calc(var(--edge) + 3vw); bottom: calc(var(--ledge) + 6svh); width: min(17vw, 250px); padding: 8px 8px 0; background: var(--paper); rotate: -4deg; box-shadow: 0 2px 3px rgba(20, 12, 0, 0.3), 0 12px 20px -10px rgba(40, 20, 0, 0.5); opacity: 0; }
+.board .snap { position: absolute; z-index: 1; left: calc(var(--edge) + 3vw); bottom: calc(var(--ledge) + 6svh); width: min(17vw, 250px); padding: 8px 8px 0; background: var(--paper); rotate: var(--turn, -4deg); box-shadow: 0 2px 3px rgba(20, 12, 0, 0.3), 0 12px 20px -10px rgba(40, 20, 0, 0.5); opacity: 0; }
+.board .snap::before { content: ""; position: absolute; z-index: 1; top: -13px; left: 38%; width: 96px; height: 27px; background: var(--tape); clip-path: var(--torn); rotate: 6deg; }
 .board .snap img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .board .snap figcaption { padding: 6px 4px 10px; font: 700 1.6rem/1 var(--font-hand); color: var(--navy); text-align: center; }
 /* Pennants, pinned overlapping on the cork below the brass pin. */
 .pennants { position: absolute; z-index: 2; right: calc(var(--edge) + 1vw); bottom: calc(var(--ledge) + 4svh); display: grid; width: min(20vw, 290px, (var(--h) - var(--ledge) - var(--top) - var(--map) * 0.667 - 110px) * 0.85); }
-.pennants .pennant { width: 88%; }
-.pennants .pennant + .pennant { margin-top: -5%; }
-.pennants .pennant:nth-child(1) { rotate: -7deg; }
-.pennants .pennant:nth-child(2) { rotate: 4deg; margin-left: 12%; }
-.pennants .pennant:nth-child(3) { rotate: -2deg; margin-left: 3%; }
-.pennants .pennant:nth-child(4) { rotate: 5deg; margin-left: 9%; }
+.pennants .pennant:nth-child(1) { width: 90%; rotate: -10deg; }
+.pennants .pennant:nth-child(2) { width: 78%; margin: -2% 0 0 20%; rotate: 6deg; }
+.pennants .pennant:nth-child(3) { width: 86%; margin: 1% 0 0 3%; rotate: -3.5deg; }
+.pennants .pennant:nth-child(4) { width: 74%; margin: -1% 0 0 24%; rotate: 9deg; }
 .board .snap.on { opacity: 1; }
 /* The brass pin the thread turns around, on the open cork below the map. */
 .brass { position: absolute; z-index: 9; right: calc(var(--edge) + var(--map) * 0.62); top: calc(var(--top) + var(--map) * 0.667 + 64px); width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1c2, #c9a04a 45%, #6e521a); }
@@ -174,6 +177,7 @@
   .corner { top: 14px; right: 16px; width: auto; }
   .placard { padding: 16px 18px 16px; rotate: -1deg; }
   .placard::before { left: auto; right: 22px; }
+  .placard .badge { display: none; }
   .placard h1 { font-size: 2rem; }
   .placard .org { font-size: 0.9rem; }
   .placard .lede { margin-top: 8px; font-size: 0.95rem; line-height: 1.35; }

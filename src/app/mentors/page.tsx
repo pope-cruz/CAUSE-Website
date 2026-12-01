@@ -7,6 +7,7 @@ import { Board } from "./Board";
 import { Directory } from "./Directory";
 import { HOME, LIGHT, SHADE, land, orthographic } from "./earth";
 import { Print, initials } from "./Print";
+import { scatter } from "./scatter";
 import { Badge, Pennant } from "./schools";
 import "./board.css";
 import "./directory.css";
@@ -40,6 +41,36 @@ const Chevron = ({ d }: { d: string }) => (
   </svg>
 );
 
+/*
+ * How each postcard went up, as if pinned by different hands: its angle and drift, its paper, the pen it was written
+ * with, what holds it (a push pin from the mixed tin, two pins, or tape), and whether a school button went on it, and where.
+ */
+const PAPERS = ["cream", "cream", "cream", "white", "manila", "ruled"];
+const INKS = ["#13254f", "#13254f", "#223a96", "#26262c"];
+const PINS = ["#d8232a", "#d8232a", "#d8232a", "#2c62c9", "#f2b51c", "#2f8f5b", "#ece7da"];
+const SPOTS = [["100%", "100%"], ["97%", "3%"], ["3%", "98%"], ["82%", "104%"]];
+
+function postcard(id: string) {
+  const { next, pick, between } = scatter(id);
+  const [bx, by] = pick(SPOTS);
+  const style = {
+    "--tilt": `${((next() + next() - 1) * 2.4).toFixed(2)}deg`,
+    "--dx": between(-12, 12, "px"),
+    "--dy": between(0, 22, "px"),
+    "--w": between(90, 100, "%"),
+    "--self": pick(["start", "center", "end"]),
+    "--pin-x": between(24, 76, "%"),
+    "--pin": pick(PINS),
+    "--ink": pick(INKS),
+    "--lean": between(-1.6, 1, "deg"),
+    "--bx": bx,
+    "--by": by,
+    "--bt": between(-24, 24, "deg"),
+  } as React.CSSProperties;
+  const pin = next() < 0.3 ? "tape" : next() < 0.25 ? "pair" : "tack";
+  return { paper: pick(PAPERS), pin, badge: next() < 0.62, style };
+}
+
 /** The globe, drawn once at build time so it shows before any script runs. */
 function Earth() {
   const path = geoPath(orthographic(HOME, 500, 0, 0)).digits(1);
@@ -71,8 +102,10 @@ function Earth() {
 /** A campus as a small stack of the same prints the corkboard uses, with a snapshot of the campus tucked behind. */
 function CampusPanel({ c }: { c: Campus }) {
   const people = mentors.filter((m) => m.school === c.school);
+  const { between } = scatter(c.id);
+  const style = { "--slip": between(-2.6, 1.4, "deg"), "--flag": between(-11, 4, "deg"), "--flag-x": between(0, 44, "px") } as React.CSSProperties;
   return (
-    <section className="campus" data-id={c.id} hidden aria-labelledby={`at-${c.id}`}>
+    <section className="campus" data-id={c.id} hidden aria-labelledby={`at-${c.id}`} style={style}>
       <header className="slip">
         <h2 id={`at-${c.id}`}>{c.school}</h2>
         <p className="tally">{plural(people.length)}</p>
@@ -124,8 +157,18 @@ function Entry({ m }: { m: Mentor }) {
     ["Email", m.email && <a href={`mailto:${m.email}`}>{m.email}</a>],
     ["Facebook", m.facebook && <a href={m.facebook} rel="noopener">Facebook profile</a>],
   ];
+  const look = postcard(m.id);
   return (
-    <details className="mentor" id={m.id} data-search={`${m.search} ${m.class}`} data-help={m.expertise.join("|")} data-school={m.school}>
+    <details
+      className="mentor"
+      id={m.id}
+      data-search={`${m.search} ${m.class}`}
+      data-help={m.expertise.join("|")}
+      data-school={m.school}
+      data-paper={look.paper}
+      data-pin={look.pin}
+      style={look.style}
+    >
       <summary>
         <span className="frame">
           {m.photo ? (
@@ -152,7 +195,7 @@ function Entry({ m }: { m: Mentor }) {
             <span className="shut">Close profile</span>
           </span>
         </span>
-        {m.school ? <Badge name={m.school} /> : null}
+        {m.school && look.badge ? <Badge name={m.school} /> : null}
       </summary>
       <button type="button" className="x" aria-label={`Close ${m.name}'s profile`}>
         <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -3,7 +3,8 @@ import campuses from "@/content/campuses.json";
 import mentors from "@/content/mentors.json";
 import { land } from "./earth";
 import { Print } from "./Print";
-import { Pennant, school } from "./schools";
+import { scatter } from "./scatter";
+import { Badge, Pennant, school } from "./schools";
 import { Sequence } from "./Sequence";
 
 // The prints in the box, front first; scripts/build_directory_site.py exports a -large portrait for each.
@@ -44,6 +45,7 @@ export function Board({ universities }: { universities: number }) {
               Filipino students and graduates at {universities} universities, mentoring this year&rsquo;s CAUSE applicants.
               <span className="year"> Academic Year 2026-2027.</span>
             </p>
+            <Badge name="CAUSE" />
           </div>
           <p className="go">
             <a className="seek" href="#find">
@@ -57,7 +59,7 @@ export function Board({ universities }: { universities: number }) {
 
         {places.map((p) =>
           p.photo ? (
-            <figure key={p.id} className="snap" data-school={p.school} aria-hidden="true">
+            <figure key={p.id} className="snap" data-school={p.school} aria-hidden="true" style={{ "--turn": scatter(p.id).between(-6, 3, "deg") } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/campuses/${p.id}.jpg`} alt="" loading="lazy" decoding="async" />
               <figcaption>{school(p.school).short}</figcaption>
