@@ -31,6 +31,7 @@
 .directory .find input::placeholder { color: #8f96a1; }
 .directory .find input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
 .directory .status { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; color: var(--muted); }
+.directory .best { margin-top: 8px; }
 .directory .browse { margin-top: 20px; }
 
 .world { container-type: inline-size; position: relative; }
@@ -107,6 +108,10 @@
 
 @container (min-width: 600px) {
   .exploring .stage { --gx: 0.33; --gr: 0.31; }
+}
+/* When the search opened the globe and the panel sits below it, the roster right after is the list of results. */
+@container (max-width: 759px) {
+  .auto :is(.atlas, .campus .shot, .campus ul) { display: none; }
 }
 @container (min-width: 760px) {
   .panel { position: absolute; top: 0; right: 0; width: 36%; height: 71.43cqw; overflow-y: auto; padding: 0 0 0 24px; background: var(--color-canvas); }

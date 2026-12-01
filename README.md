@@ -100,7 +100,9 @@ larger portrait, `public/mentors/<id>-large.jpg` (960 by 1200). "Show ... on the
 globe" and "Browse universities on the globe" open the globe: it turns to the
 campus and a panel lists the mentors there under a campus photograph. Every
 university is also in the list below the globe, which keeps working when the
-globe cannot be drawn.
+globe cannot be drawn. A search also drives the globe: once typing pauses it turns to
+the most likely campus (a university the search names, otherwise the one with
+the most matching mentors), and campuses without a match fade.
 
 Campus data is in [`src/content/campuses.json`](src/content/campuses.json),
 one record per university named in `mentors.json`:

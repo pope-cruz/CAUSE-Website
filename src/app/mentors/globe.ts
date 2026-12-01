@@ -31,6 +31,9 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
   let selected: string | null = null;
   let hovered: string | null = null;
   let counts = new Map<string, number>();
+  let filtering = false;
+  let reach = 1; // how much of the line from the Philippines to the chosen campus is drawn
+  let tracing = false;
   let fine: Land | null = null;
   let loadingFine = false;
   let marks: Mark[] = [];
@@ -95,6 +98,16 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
     ctx.strokeStyle = SHADE.coast;
     ctx.stroke();
 
+    // The way from the Philippines to the chosen campus, drawn as the camera travels.
+    const pin = exploring() && pins.find((p) => p.id === selected);
+    if (pin && geoDistance(HOME, pin.at) > 0.05) {
+      ctx.beginPath();
+      path({ type: "LineString", coordinates: [HOME, geoInterpolate(HOME, pin.at)(reach)] });
+      ctx.strokeStyle = "rgba(109, 207, 246, 0.75)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
     marks = exploring() ? drawPins(projection) : [];
   }
 
@@ -105,6 +118,14 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
     for (const pin of pins) {
       if (geoDistance(pin.at, view.center) > 1.5) continue;
       const [px, py] = projection(pin.at)!;
+      // While a search is on, campuses without a match stay as faint dots that cannot be picked.
+      if (filtering && !counts.get(pin.id) && pin.id !== selected) {
+        ctx.beginPath();
+        ctx.arc(px, py, 2, 0, 2 * Math.PI);
+        ctx.fillStyle = "rgba(243, 239, 231, 0.2)";
+        ctx.fill();
+        continue;
+      }
       if (pin.id === selected && !spread) {
         chosen = { x: px, y: py, pins: [pin] };
         continue;
@@ -141,8 +162,10 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
       }
       const pin = m.pins[0];
       const on = pin.id === hovered;
+      // Matches grow with the number of mentors who match.
+      const size = filtering ? 3 + Math.min(4, 1.5 * Math.sqrt((counts.get(pin.id) ?? 1) - 1)) : 3;
       ctx.beginPath();
-      ctx.arc(m.x, m.y, on ? 4.5 : 3, 0, 2 * Math.PI);
+      ctx.arc(m.x, m.y, on ? size + 1.5 : size, 0, 2 * Math.PI);
       ctx.fillStyle = on ? SKY : counts.get(pin.id) ? INK : "rgba(243, 239, 231, 0.35)";
       ctx.fill();
       if (on) labels.unshift([pin.name, m.x, m.y, true]);
@@ -162,20 +185,26 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
       shown.push(chosen);
     }
 
-    // Selected and hovered names first; any other name that would overlap one already drawn is left out.
-    const taken: number[][] = [];
-    ctx.textAlign = "left";
+    // Selected and hovered names first; any other name that would overlap a cluster or a name already drawn is left out.
+    // Names sit right of their dot, or left of it near the right edge.
+    const [w, h] = [stage.clientWidth, stage.clientHeight];
+    const taken = shown.filter((m) => m.pins.length > 1).map((m) => [m.x - 12, m.y - 12, m.x + 12, m.y + 12]);
     ctx.lineJoin = "round";
     ctx.lineWidth = 4;
     for (const [text, x, y, strong] of labels) {
+      if (x < 0 || x > w || y < 0 || y > h) continue;
       ctx.font = `${strong ? 600 : 400} 13px ${font}`;
-      const box = [x + 8, y - 9, x + 12 + ctx.measureText(text).width, y + 9];
+      const width = ctx.measureText(text).width;
+      const left = x + 12 + width > w - 4;
+      const box = left ? [x - 12 - width, y - 9, x - 8, y + 9] : [x + 8, y - 9, x + 12 + width, y + 9];
       if (taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
       taken.push(box);
+      ctx.textAlign = left ? "right" : "left";
+      const at = left ? x - 10 : x + 10;
       ctx.strokeStyle = CANVAS;
-      ctx.strokeText(text, x + 10, y);
+      ctx.strokeText(text, at, y);
       ctx.fillStyle = strong ? INK : "rgba(243, 239, 231, 0.8)";
-      ctx.fillText(text, x + 10, y);
+      ctx.fillText(text, at, y);
     }
     return shown;
   }
@@ -183,7 +212,7 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
   /** Move from wherever the globe is now; a later call takes over mid-flight. */
   function go(target: { center?: Place; k?: number }) {
     cancelAnimationFrame(frame);
-    settle?.(false);
+    settle?.(true);
     const from = view;
     const to: View = { center: target.center ?? from.center, k: target.k ?? from.k, ...layout() };
     const turn = geoInterpolate(from.center, to.center);
@@ -197,6 +226,7 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
         const t = ms ? Math.min(1, (now - start) / ms) : 1;
         const e = ease(t);
         const dip = 1 - 0.35 * Math.sin(Math.PI * e) * Math.min(1, angle);
+        if (tracing) reach = e;
         view = {
           center: turn(e),
           k: mix(from.k, to.k, e) * dip,
@@ -209,6 +239,8 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
         else {
           settle = null;
           moving = false;
+          tracing = false;
+          reach = 1;
           draw();
           resolve(true);
         }
@@ -218,7 +250,7 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
     });
   }
 
-  function hit(e: PointerEvent) {
+  function hit(e: MouseEvent) {
     const box = canvas.getBoundingClientRect();
     const x = e.clientX - box.left;
     const y = e.clientY - box.top;
@@ -231,14 +263,43 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
     return best;
   }
 
-  // Drag to turn the globe; a tap picks a campus or opens a cluster.
+  /** Stop any flight where it is, so the hand takes over. */
+  function halt() {
+    cancelAnimationFrame(frame);
+    settle?.(true);
+    settle = null;
+    tracing = false;
+    reach = 1;
+  }
+  const scale = (k: number) => {
+    view = { ...view, k: Math.max(1, Math.min(most(), k)) };
+    draw();
+  };
+
+  // Drag to turn the globe; a tap picks a campus or opens a cluster; two fingers pinch to zoom.
   let drag: { x: number; y: number; center: Place; moved: boolean } | null = null;
+  const touches = new Map<number, [number, number]>();
+  let pinch: { gap: number; k: number } | null = null;
+  const gap = () => {
+    const [a, b] = [...touches.values()];
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+  };
   const down = (e: PointerEvent) => {
     if (!exploring()) return;
-    drag = { x: e.clientX, y: e.clientY, center: view.center, moved: false };
+    touches.set(e.pointerId, [e.clientX, e.clientY]);
     canvas.setPointerCapture(e.pointerId);
+    if (touches.size === 2) {
+      halt();
+      drag = null;
+      moving = true;
+      pinch = { gap: gap(), k: view.k };
+      return;
+    }
+    drag = { x: e.clientX, y: e.clientY, center: view.center, moved: false };
   };
   const move = (e: PointerEvent) => {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && touches.size === 2) return scale((pinch.k * gap()) / pinch.gap);
     if (!drag) {
       const m = exploring() ? hit(e) : null;
       const id = m?.pins.length === 1 ? m.pins[0].id : null;
@@ -253,10 +314,8 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
     const dy = e.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
     if (!drag.moved) {
-      cancelAnimationFrame(frame);
-      settle?.(false);
-      settle = null;
-      moving = false;
+      halt();
+      moving = true;
       drag.moved = true;
     }
     const deg = 180 / Math.PI / (view.r * stage.clientWidth * view.k);
@@ -264,7 +323,13 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
     draw();
   };
   const up = (e: PointerEvent) => {
-    const tap = drag && !drag.moved;
+    touches.delete(e.pointerId);
+    const tap = drag && !drag.moved && !pinch;
+    if (drag?.moved || (pinch && !touches.size)) {
+      pinch = null;
+      moving = false;
+      draw();
+    }
     drag = null;
     if (!tap) return;
     const m = hit(e);
@@ -278,7 +343,28 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
   canvas.addEventListener("pointerdown", down);
   canvas.addEventListener("pointermove", move);
   canvas.addEventListener("pointerup", up);
-  canvas.addEventListener("pointercancel", () => (drag = null));
+  // The browser took the gesture over, usually to scroll the page.
+  const cancel = (e: PointerEvent) => {
+    touches.delete(e.pointerId);
+    drag = pinch = null;
+    moving = false;
+    draw();
+  };
+  canvas.addEventListener("pointercancel", cancel);
+  // A trackpad pinch arrives as a wheel event with ctrlKey; a plain wheel still scrolls the page.
+  const wheel = (e: WheelEvent) => {
+    if (!exploring() || !e.ctrlKey) return;
+    e.preventDefault();
+    halt();
+    scale(view.k * Math.exp(-e.deltaY * 0.01));
+  };
+  canvas.addEventListener("wheel", wheel, { passive: false });
+  const twice = (e: MouseEvent) => {
+    if (!exploring() || hit(e)) return;
+    const box = canvas.getBoundingClientRect();
+    go({ center: projectionAt().invert!([e.clientX - box.left, e.clientY - box.top]) ?? view.center, k: Math.min(most(), view.k * 2) });
+  };
+  canvas.addEventListener("dblclick", twice);
   const resize = new ResizeObserver(() => {
     view = { ...view, ...layout() };
     draw();
@@ -288,9 +374,11 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
 
   return {
     /** Turn to a campus, or back to the Philippines when id is null. */
+    /** Resolves when the camera rests, or when something else takes over. */
     select(id: string | null, animate = true) {
-      selected = id;
       const pin = pins.find((p) => p.id === id);
+      if (id !== selected) [tracing, reach] = [animate && motion.matches, animate && motion.matches ? 0 : 1];
+      selected = id;
       const close = Math.min(most(), ZOOM.campus / (layout().r * stage.clientWidth));
       const target = pin ? { center: pin.at, k: Math.max(view.k, close) } : { center: HOME, k: 1 };
       if (animate) return go(target);
@@ -302,11 +390,13 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
       hovered = id;
       draw();
     },
-    counts(next: Map<string, number>) {
+    counts(next: Map<string, number>, searching: boolean) {
       counts = next;
+      filtering = searching;
       draw();
     },
     zoom(factor: number) {
+      halt();
       return go({ k: Math.max(1, Math.min(most(), view.k * factor)) });
     },
     destroy() {
@@ -315,6 +405,9 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
       canvas.removeEventListener("pointerdown", down);
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);
+      canvas.removeEventListener("pointercancel", cancel);
+      canvas.removeEventListener("wheel", wheel);
+      canvas.removeEventListener("dblclick", twice);
     },
   };
 }

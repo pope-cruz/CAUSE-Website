@@ -174,6 +174,13 @@ export default function MentorsPage() {
               Clear filters
             </button>
           </p>
+          <p className="best" id="best" aria-live="polite" hidden>
+            Best match:{" "}
+            <button type="button" className="linkish" data-campus="">
+              {home.school}
+            </button>
+            <span />
+          </p>
           <button type="button" className="linkish browse" data-campus="">
             Browse universities on the globe
           </button>
