@@ -43,6 +43,7 @@ export const nav = [
   { label: "About", href: "/#about" },
   { label: "Programs", href: "/#programs" },
   { label: "Mentors", href: "/mentors" },
+  { label: "Guides", href: "/#guides" },
   { label: "Get involved", href: "/#get-involved" },
 ];
 
@@ -120,6 +121,52 @@ export const programs = [
     title: "Community and Outreach",
     summary:
       "School and community outreach that brings information about studying abroad to students who might not otherwise hear about it, especially outside Metro Manila.",
+  },
+];
+
+/** Past workshop slides and guides in public/guides, for applicants first and then mentors in college. */
+export const guides = [
+  {
+    file: "recommendation-letters.pdf",
+    title: "Asking for recommendation letters",
+    from: "Mentee workshop, July 2025",
+    length: "19 slides",
+    summary: "Who to ask, when to ask, and what to give recommenders so that each letter says something different about you.",
+  },
+  {
+    file: "activities-and-awards.pdf",
+    title: "Writing your activities and awards",
+    from: "Mentee workshop, August 2025",
+    length: "16 slides",
+    summary: "Describing activities and awards for the Common App with active verbs, numbers, and results.",
+  },
+  {
+    file: "essays.pdf",
+    title: "Writing college essays",
+    from: "Mentee workshop, August 2025",
+    length: "42 slides",
+    summary: "The personal statement, supplementary essays, and the additional information section, with questions for finding your theme.",
+  },
+  {
+    file: "interviews.pdf",
+    title: "Preparing for interviews",
+    from: "Mentee workshop, September 2023",
+    length: "8 slides",
+    summary: "What college interviews are for, how to prepare, and the questions that come up most.",
+  },
+  {
+    file: "affording-college-abroad.pdf",
+    title: "How can I afford college abroad?",
+    from: "Scholars for Scholars webinar, July 2021",
+    length: "23 slides",
+    summary: "Cost of attendance, financial aid and merit scholarships, need-blind and need-aware schools, and the CSS Profile and ISFAA. Costs shown are for 2021-22.",
+  },
+  {
+    file: "career-basics.pdf",
+    title: "Career Basics",
+    from: "Guide for mentors in college, July 2024",
+    length: "25 pages",
+    summary: "Resumes and cover letters, an introduction to consulting, finance, technology, the social sector, and graduate school, and work authorization for international students in the US.",
   },
 ];
 

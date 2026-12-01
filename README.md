@@ -134,6 +134,17 @@ it. Land outlines come from `world-atlas` (Natural Earth, public domain): the
 coarse outline is drawn into the page at build time, and the detailed one loads
 only when the globe is zoomed in.
 
+## Guides
+
+The Guides section on the home page lists PDFs in `public/guides`, described in
+`guides` in `src/content/site.ts`. They are exports of past CAUSE workshop and
+webinar decks (2021 to 2025) and the July 2024 Career Basics guide. For the
+public copies, the Zoom-name slides and two slides of third-party material
+(College Essay Guy examples and an active-verbs chart) were removed, and the
+authors' personal emails in Career Basics were replaced with
+causeph@gmail.com. To add a guide, check it for personal details and
+third-party content first, then add the file and an entry.
+
 ## Page structure
 
 The home page has anchored sections: Home (with mentor portraits), About,
