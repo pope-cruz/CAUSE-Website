@@ -1,0 +1,660 @@
+[
+ {
+  "school": "Amherst College",
+  "id": "amherst-college",
+  "wiki": "Amherst College",
+  "lat": 42.3708,
+  "lon": -72.5169,
+  "photo": {
+   "file": "Frost Library, Amherst College.jpg",
+   "artist": "Kenneth C. Zirkel",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Frost_Library,_Amherst_College.jpg"
+  }
+ },
+ {
+  "school": "Arizona State University",
+  "id": "arizona-state-university",
+  "wiki": "Arizona State University",
+  "lat": 33.4169,
+  "lon": -111.9361,
+  "photo": {
+   "file": "Asubiodesign.jpg",
+   "artist": "Schwnj at English Wikipedia",
+   "license": "CC BY-SA 2.5",
+   "url": "https://commons.wikimedia.org/wiki/File:Asubiodesign.jpg"
+  }
+ },
+ {
+  "school": "Ateneo de Manila University",
+  "id": "ateneo-de-manila-university",
+  "wiki": "Ateneo de Manila University",
+  "lat": 14.6389,
+  "lon": 121.0778,
+  "photo": {
+   "file": "Ateneogradeschooljf1960 01.JPG",
+   "artist": "Ramon FVelasquez",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Ateneogradeschooljf1960_01.JPG"
+  }
+ },
+ {
+  "school": "Brandeis University",
+  "id": "brandeis-university",
+  "wiki": "Brandeis University",
+  "lat": 42.3657,
+  "lon": -71.2597,
+  "photo": {
+   "file": "ChapelPond.jpg",
+   "artist": "Mike Lovett",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:ChapelPond.jpg"
+  }
+ },
+ {
+  "school": "Brown University",
+  "id": "brown-university",
+  "wiki": "Brown University",
+  "lat": 41.8261,
+  "lon": -71.4031,
+  "photo": {
+   "file": "Manning Chapel.jpg",
+   "artist": "Dale182",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Manning_Chapel.jpg"
+  }
+ },
+ {
+  "school": "California Institute of Technology",
+  "id": "california-institute-of-technology",
+  "wiki": "California Institute of Technology",
+  "lat": 34.1385,
+  "lon": -118.1244,
+  "photo": {
+   "file": "Caltech Entrance.jpg",
+   "artist": "Canon.vs.nikon",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Caltech_Entrance.jpg"
+  }
+ },
+ {
+  "school": "Case Western Reserve University",
+  "id": "case-western-reserve-university",
+  "wiki": "Case Western Reserve University",
+  "lat": 41.504,
+  "lon": -81.608,
+  "photo": {
+   "file": "Case western reserve campus 2005.jpg",
+   "artist": "Rdikeman at English Wikipedia",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Case_western_reserve_campus_2005.jpg"
+  }
+ },
+ {
+  "school": "Claflin University",
+  "id": "claflin-university",
+  "wiki": "Claflin University",
+  "lat": 33.4984,
+  "lon": -80.854,
+  "photo": {
+   "file": "Claflin University (39685359505).jpg",
+   "artist": "Gerry Dincher from Hope Mills, NC",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Claflin_University_(39685359505).jpg"
+  }
+ },
+ {
+  "school": "Colby College",
+  "id": "colby-college",
+  "wiki": "Colby College",
+  "lat": 44.5642,
+  "lon": -69.6631,
+  "photo": {
+   "file": "Miller Library, Colby College.jpg",
+   "artist": "Colby Mariam",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Miller_Library,_Colby_College.jpg"
+  }
+ },
+ {
+  "school": "Columbia University",
+  "id": "columbia-university",
+  "wiki": "Columbia University",
+  "lat": 40.8075,
+  "lon": -73.9619,
+  "photo": {
+   "file": "Columbia University - Low Memorial Library (48170370506).jpg",
+   "artist": "Ajay Suresh from New York, NY, USA",
+   "license": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Columbia_University_-_Low_Memorial_Library_(48170370506).jpg"
+  }
+ },
+ {
+  "school": "Dartmouth College",
+  "id": "dartmouth-college",
+  "wiki": "Dartmouth College",
+  "lat": 43.7033,
+  "lon": -72.2883,
+  "photo": {
+   "file": "Dartmouth College campus 2007-06-23 Dartmouth Hall 02.JPG",
+   "artist": "Kane5187",
+   "license": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Dartmouth_College_campus_2007-06-23_Dartmouth_Hall_02.JPG"
+  }
+ },
+ {
+  "school": "DePauw University",
+  "id": "depauw-university",
+  "wiki": "DePauw University",
+  "lat": 39.6408,
+  "lon": -86.8631,
+  "photo": {
+   "file": "Depauwquad.jpg",
+   "artist": "Rovergirl88 at English Wikipedia",
+   "license": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Depauwquad.jpg"
+  }
+ },
+ {
+  "school": "Duke Kunshan University",
+  "id": "duke-kunshan-university",
+  "wiki": "Duke Kunshan University",
+  "lat": 31.4177,
+  "lon": 120.8933,
+  "photo": {
+   "file": "Duke Kunshan Water Feature.jpg",
+   "artist": "Crcolas",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Duke_Kunshan_Water_Feature.jpg"
+  }
+ },
+ {
+  "school": "Duke University",
+  "id": "duke-university",
+  "wiki": "Duke University",
+  "lat": 36.0011,
+  "lon": -78.9389,
+  "photo": {
+   "file": "Duke Chapel 4 16 05.jpg",
+   "artist": "Unknown",
+   "license": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Duke_Chapel_4_16_05.jpg"
+  }
+ },
+ {
+  "school": "Georgia Institute of Technology",
+  "id": "georgia-institute-of-technology",
+  "wiki": "Georgia Tech",
+  "lat": 33.7758,
+  "lon": -84.3947,
+  "photo": {
+   "file": "Lettie Pate Whitehead Evans Administration Building 6284.jpg",
+   "artist": "James Emery",
+   "license": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Lettie_Pate_Whitehead_Evans_Administration_Building_6284.jpg"
+  }
+ },
+ {
+  "school": "Harvard University",
+  "id": "harvard-university",
+  "wiki": "Harvard University",
+  "lat": 42.3744,
+  "lon": -71.1169,
+  "photo": {
+   "file": "Sanders theater 2009y.JPG",
+   "artist": "chensiyuan",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Sanders_theater_2009y.JPG"
+  }
+ },
+ {
+  "school": "Illinois Institute of Technology",
+  "id": "illinois-institute-of-technology",
+  "wiki": "Illinois Institute of Technology",
+  "lat": 41.835,
+  "lon": -87.6275,
+  "photo": {
+   "file": "IIT Main Building.jpg",
+   "artist": "Joe Ravi",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:IIT_Main_Building.jpg"
+  }
+ },
+ {
+  "school": "Illinois Wesleyan University",
+  "id": "illinois-wesleyan-university",
+  "wiki": "Illinois Wesleyan University",
+  "lat": 40.4906,
+  "lon": -88.9914,
+  "photo": {
+   "file": "IWU AmesLibrary 1555 2012-10-16.jpg",
+   "artist": "Emilymarvin",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:IWU_AmesLibrary_1555_2012-10-16.jpg"
+  }
+ },
+ {
+  "school": "Kyoto University",
+  "id": "kyoto-university",
+  "wiki": "Kyoto University",
+  "lat": 35.0262,
+  "lon": 135.7808,
+  "photo": {
+   "file": "Kyoto University Clock Tower.jpg",
+   "artist": "Soraie8288",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Kyoto_University_Clock_Tower.jpg"
+  }
+ },
+ {
+  "school": "Massachusetts Institute of Technology",
+  "id": "massachusetts-institute-of-technology",
+  "wiki": "Massachusetts Institute of Technology",
+  "lat": 42.3597,
+  "lon": -71.0919,
+  "photo": {
+   "file": "MIT Dome night1 Edit.jpg",
+   "artist": "Fcb981, this edited version by Thermos",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:MIT_Dome_night1_Edit.jpg"
+  }
+ },
+ {
+  "school": "Nagoya University",
+  "id": "nagoya-university",
+  "wiki": "Nagoya University",
+  "lat": 35.1525,
+  "lon": 136.9686,
+  "photo": {
+   "file": "Nagoya University dk4591.jpg",
+   "artist": "DrKssn",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Nagoya_University_dk4591.jpg"
+  }
+ },
+ {
+  "school": "National Sun Yat-sen University",
+  "id": "national-sun-yat-sen-university",
+  "wiki": "National Sun Yat-sen University",
+  "lat": 22.6167,
+  "lon": 120.2667,
+  "photo": {
+   "file": "2017 NSYSU maingate.jpg",
+   "artist": "黃明寶",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:2017_NSYSU_maingate.jpg"
+  }
+ },
+ {
+  "school": "National Taiwan University",
+  "id": "national-taiwan-university",
+  "wiki": "National Taiwan University",
+  "lat": 25.0168,
+  "lon": 121.5385,
+  "photo": {
+   "file": "National Taiwan University Library 20060802.jpg",
+   "artist": "peellden",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:National_Taiwan_University_Library_20060802.jpg"
+  }
+ },
+ {
+  "school": "New Jersey Institute of Technology",
+  "id": "new-jersey-institute-of-technology",
+  "wiki": "New Jersey Institute of Technology",
+  "lat": 40.742,
+  "lon": -74.179,
+  "photo": {
+   "file": "Eberhardt Hall NJIT jeh.JPG",
+   "artist": "Jim.henderson",
+   "license": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Eberhardt_Hall_NJIT_jeh.JPG"
+  }
+ },
+ {
+  "school": "New York University",
+  "id": "new-york-university",
+  "wiki": "New York University",
+  "lat": 40.73,
+  "lon": -73.995,
+  "photo": {
+   "file": "NYU07.JPG",
+   "artist": "Jonathan71",
+   "license": "CC BY-SA 2.5",
+   "url": "https://commons.wikimedia.org/wiki/File:NYU07.JPG"
+  }
+ },
+ {
+  "school": "New York University Abu Dhabi",
+  "id": "new-york-university-abu-dhabi",
+  "wiki": "New York University Abu Dhabi",
+  "lat": 24.5239,
+  "lon": 54.4346,
+  "photo": {
+   "file": "NYUAbuDhabiSaadiyat.jpg",
+   "artist": "Andresmh",
+   "license": "CC0",
+   "url": "https://commons.wikimedia.org/wiki/File:NYUAbuDhabiSaadiyat.jpg"
+  }
+ },
+ {
+  "school": "New York University Shanghai",
+  "id": "new-york-university-shanghai",
+  "wiki": "New York University Shanghai",
+  "lat": 31.1508,
+  "lon": 121.477,
+  "photo": {
+   "file": "NYUSH Lujiazui Building.jpg",
+   "artist": "JACK728",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:NYUSH_Lujiazui_Building.jpg"
+  }
+ },
+ {
+  "school": "North Dakota State University",
+  "id": "north-dakota-state-university",
+  "wiki": "North Dakota State University",
+  "lat": 46.8916,
+  "lon": -96.8003,
+  "photo": {
+   "file": "NDSU Campus 1.JPG",
+   "artist": "Unimatic1140",
+   "license": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:NDSU_Campus_1.JPG"
+  }
+ },
+ {
+  "school": "Pamantasan ng Lungsod ng Maynila",
+  "id": "pamantasan-ng-lungsod-ng-maynila",
+  "wiki": "Pamantasan ng Lungsod ng Maynila",
+  "lat": 14.5866,
+  "lon": 120.9758,
+  "photo": {
+   "file": "Pamantasan ng Lungsod ng Maynila, February 2023.jpg",
+   "artist": "Ralff Nestor Nacor",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Pamantasan_ng_Lungsod_ng_Maynila,_February_2023.jpg"
+  }
+ },
+ {
+  "school": "Pitzer College",
+  "id": "pitzer-college",
+  "wiki": "Pitzer College",
+  "lat": 34.1039,
+  "lon": -117.7056,
+  "photo": {
+   "file": "Pitzer-college-phase-II-2.jpg",
+   "artist": "Laurielosh",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Pitzer-college-phase-II-2.jpg"
+  }
+ },
+ {
+  "school": "Princeton University",
+  "id": "princeton-university",
+  "wiki": "Princeton University",
+  "lat": 40.3453,
+  "lon": -74.6561,
+  "photo": {
+   "file": "ClevelandTowerWatercolor20060829.jpg",
+   "artist": "Magneticcarpet",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:ClevelandTowerWatercolor20060829.jpg"
+  }
+ },
+ {
+  "school": "Simmons University",
+  "id": "simmons-university",
+  "wiki": "Simmons University",
+  "lat": 42.3398,
+  "lon": -71.1002,
+  "photo": {
+   "file": "2018 Simmons University, Boston.jpg",
+   "artist": "Beyond My Ken",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:2018_Simmons_University,_Boston.jpg"
+  }
+ },
+ {
+  "school": "Stanford University",
+  "id": "stanford-university",
+  "wiki": "Stanford University",
+  "lat": 37.4275,
+  "lon": -122.1703,
+  "photo": {
+   "file": "Stanford Oval May 2011 panorama.jpg",
+   "artist": "King of Hearts",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Stanford_Oval_May_2011_panorama.jpg"
+  }
+ },
+ {
+  "school": "The University of Hong Kong",
+  "id": "the-university-of-hong-kong",
+  "wiki": "University of Hong Kong",
+  "lat": 22.2842,
+  "lon": 114.1378,
+  "photo": {
+   "file": "The University of Hong Kong.jpg",
+   "artist": "Baycrest",
+   "license": "CC BY-SA 2.5",
+   "url": "https://commons.wikimedia.org/wiki/File:The_University_of_Hong_Kong.jpg"
+  }
+ },
+ {
+  "school": "Trinity College",
+  "id": "trinity-college",
+  "wiki": "Trinity College (Connecticut)",
+  "lat": 41.7474,
+  "lon": -72.69,
+  "photo": {
+   "file": "Trincollchapel.jpg",
+   "artist": "Jtvoyager at English Wikipedia",
+   "license": "Attribution",
+   "url": "https://commons.wikimedia.org/wiki/File:Trincollchapel.jpg"
+  }
+ },
+ {
+  "school": "University of California San Diego",
+  "id": "university-of-california-san-diego",
+  "wiki": "University of California, San Diego",
+  "lat": 32.8789,
+  "lon": -117.2361,
+  "photo": {
+   "file": "Price Center, UCSD.jpg",
+   "artist": "Alex Hansen",
+   "license": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Price_Center,_UCSD.jpg"
+  }
+ },
+ {
+  "school": "University of Notre Dame",
+  "id": "university-of-notre-dame",
+  "wiki": "University of Notre Dame",
+  "lat": 41.7,
+  "lon": -86.2389,
+  "photo": {
+   "file": "The University of Notre Dame \"God Quad\".JPG",
+   "artist": "Michael Fernandes",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:The_University_of_Notre_Dame_%22God_Quad%22.JPG"
+  }
+ },
+ {
+  "school": "University of Pennsylvania",
+  "id": "university-of-pennsylvania",
+  "wiki": "University of Pennsylvania",
+  "lat": 39.9519,
+  "lon": -75.1936,
+  "photo": {
+   "file": "College Hall, University of Pennsylvania.jpg",
+   "artist": "Michel Alexandre Salim",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:College_Hall,_University_of_Pennsylvania.jpg"
+  }
+ },
+ {
+  "school": "University of Santo Tomas",
+  "id": "university-of-santo-tomas",
+  "wiki": "University of Santo Tomas",
+  "lat": 14.6097,
+  "lon": 120.9897,
+  "photo": {
+   "file": "The UST Main Building.jpg",
+   "artist": "Vincent Alexei Betos",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:The_UST_Main_Building.jpg"
+  }
+ },
+ {
+  "school": "University of Sydney",
+  "id": "university-of-sydney",
+  "wiki": "University of Sydney",
+  "lat": -33.8875,
+  "lon": 151.19,
+  "photo": {
+   "file": "University of Sydney Main Quadrangle.jpg",
+   "artist": "KittySaturn",
+   "license": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:University_of_Sydney_Main_Quadrangle.jpg"
+  }
+ },
+ {
+  "school": "University of Texas at Austin",
+  "id": "university-of-texas-at-austin",
+  "wiki": "University of Texas at Austin",
+  "lat": 30.2861,
+  "lon": -97.7394,
+  "photo": {
+   "file": "University of Texas Main Building Tower 3.jpg",
+   "artist": "Kurt Kaiser",
+   "license": "CC0",
+   "url": "https://commons.wikimedia.org/wiki/File:University_of_Texas_Main_Building_Tower_3.jpg"
+  }
+ },
+ {
+  "school": "University of Toronto Scarborough",
+  "id": "university-of-toronto-scarborough",
+  "wiki": "University of Toronto Scarborough",
+  "lat": 43.7844,
+  "lon": -79.1874,
+  "photo": {
+   "file": "University of Toronto Scarborough aerial view 2024.jpg",
+   "artist": "Canmenwalker",
+   "license": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:University_of_Toronto_Scarborough_aerial_view_2024.jpg"
+  }
+ },
+ {
+  "school": "University of the Philippines Diliman",
+  "id": "university-of-the-philippines-diliman",
+  "wiki": "University of the Philippines Diliman",
+  "lat": 14.6549,
+  "lon": 121.0645,
+  "photo": {
+   "file": "UP Diliman Quezon City.JPG",
+   "artist": "Elmer B. Domingo",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:UP_Diliman_Quezon_City.JPG"
+  }
+ },
+ {
+  "school": "University of the Philippines Manila",
+  "id": "university-of-the-philippines-manila",
+  "wiki": "University of the Philippines Manila",
+  "lat": 14.5791,
+  "lon": 120.9834,
+  "photo": null
+ },
+ {
+  "school": "Vanderbilt University",
+  "id": "vanderbilt-university",
+  "wiki": "Vanderbilt University",
+  "lat": 36.1475,
+  "lon": -86.8025,
+  "photo": {
+   "file": "Vanderbilt university campus 2017.jpg",
+   "artist": "Stablenode",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Vanderbilt_university_campus_2017.jpg"
+  }
+ },
+ {
+  "school": "Wesleyan University",
+  "id": "wesleyan-university",
+  "wiki": "Wesleyan University",
+  "lat": 41.5556,
+  "lon": -72.6558,
+  "photo": {
+   "file": "College row at wesleyan.jpg",
+   "artist": "Smartalic34 (talk)",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:College_row_at_wesleyan.jpg"
+  }
+ },
+ {
+  "school": "West Visayas State University",
+  "id": "west-visayas-state-university",
+  "wiki": "West Visayas State University",
+  "lat": 10.7161,
+  "lon": 122.5614,
+  "photo": {
+   "file": "Western Visayas State University Quezon Hall (Luna Street, La Paz, Iloilo City; 10-22-2022).jpg",
+   "artist": "Patrickroque01",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Western_Visayas_State_University_Quezon_Hall_(Luna_Street,_La_Paz,_Iloilo_City;_10-22-2022).jpg"
+  }
+ },
+ {
+  "school": "Williams College",
+  "id": "williams-college",
+  "wiki": "Williams College",
+  "lat": 42.7125,
+  "lon": -73.205,
+  "photo": {
+   "file": "Williams College - Griffin Hall.JPG",
+   "artist": "Daderot",
+   "license": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Williams_College_-_Griffin_Hall.JPG"
+  }
+ },
+ {
+  "school": "Xavier University - Ateneo de Cagayan",
+  "id": "xavier-university-ateneo-de-cagayan",
+  "wiki": "Xavier University – Ateneo de Cagayan",
+  "lat": 8.4766,
+  "lon": 124.6485,
+  "photo": {
+   "file": "Xavier University - Ateneo de Cagayan 2010 - Flickr 01.jpg",
+   "artist": "Constantine Agustin",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Xavier_University_-_Ateneo_de_Cagayan_2010_-_Flickr_01.jpg"
+  }
+ },
+ {
+  "school": "Yale University",
+  "id": "yale-university",
+  "wiki": "Yale University",
+  "lat": 41.3111,
+  "lon": -72.9267,
+  "photo": {
+   "file": "Yale Law School in the Sterling Law Building.jpg",
+   "artist": "Pradipta Mitra",
+   "license": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Yale_Law_School_in_the_Sterling_Law_Building.jpg"
+  }
+ },
+ {
+  "school": "Yale-NUS College",
+  "id": "yale-nus-college",
+  "wiki": "Yale–NUS College",
+  "lat": 1.2956,
+  "lon": 103.777,
+  "photo": {
+   "file": "Yale-NUS College West Core - Aug 2019.jpg",
+   "artist": "Joshua Vargas",
+   "license": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Yale-NUS_College_West_Core_-_Aug_2019.jpg"
+  }
+ }
+]

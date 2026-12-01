@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import type { Globe, Pin } from "./globe";
 
 type Person = {
   el: HTMLDetailsElement;
@@ -15,6 +16,7 @@ type Person = {
 
 const split = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 const hits = (text: string, w: string) => split(text).some((t) => t.startsWith(w));
+const plural = (n: number) => `${n} mentor${n === 1 ? "" : "s"}`;
 
 // Underline every word that starts with a search term.
 function paint(node: HTMLElement, text: string, words: string[]) {
@@ -54,18 +56,22 @@ function explain(p: Person, words: string[]) {
   if (p.quote) p.quote.hidden = !!line;
 }
 
-/** Search, scroll arrival, and the shared-element profile view for the static roster. */
+const tag = (el: Element | null | undefined, name: string) => {
+  if (el) (el as HTMLElement).style.viewTransitionName = name;
+};
+
+/** Search, the campus globe, and the shared-element profile view for the static roster. */
 export function Directory() {
   useEffect(() => {
     const $ = (id: string) => document.getElementById(id) as HTMLElement;
     const q = $("q") as HTMLInputElement;
     const pick = $("school") as HTMLInputElement;
     const schools = [...document.querySelectorAll<HTMLOptionElement>("#schools option")].map((o) => o.value);
-    const sections = [...document.querySelectorAll<HTMLElement>(".directory section")];
+    const sections = [...document.querySelectorAll<HTMLElement>(".directory .group")];
     const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     const off = new AbortController();
-    const listen = (target: EventTarget, type: string, fn: (e: Event) => void) =>
-      target.addEventListener(type, fn, { signal: off.signal });
+    const listen = <E extends Event>(target: EventTarget, type: string, fn: (e: E) => void) =>
+      target.addEventListener(type, fn as EventListener, { signal: off.signal });
 
     const people: Person[] = [...document.querySelectorAll<HTMLDetailsElement>(".mentor")].map((el) => {
       const shown = [".who", ".school", ".field", ".words"]
@@ -77,6 +83,77 @@ export function Directory() {
       const tokens = split([...plain.values(), ...intro, ...help, el.dataset.search].join(" "));
       return { el, shown, plain, intro, help, tokens, why: el.querySelector(".why")!, quote: el.querySelector(".words") };
     });
+    const byId = new Map(people.map((p) => [p.el.id, p.el]));
+
+    // The globe. Its canvas module loads on idle or on first use; the panel and list work without it.
+    const world = document.querySelector<HTMLElement>(".world")!;
+    const stage = world.querySelector<HTMLElement>(".stage")!;
+    const sky = stage.querySelector<HTMLElement>(".sky")!;
+    const canvas = sky.querySelector("canvas")!;
+    const panels = [...world.querySelectorAll<HTMLElement>(".campus")];
+    const places = [...world.querySelectorAll<HTMLButtonElement>(".atlas [data-campus]")];
+    const pins: Pin[] = places.map((b) => ({
+      id: b.dataset.campus!,
+      name: b.dataset.school!,
+      at: b.dataset.at!.split(",").map(Number) as [number, number],
+    }));
+    let campus: string | null = null; // null: globe closed; "": open with nothing chosen
+    let starter: HTMLElement | null = null;
+    let globe: Globe | undefined;
+    let loading: Promise<Globe> | undefined;
+    let tally = new Map<string, number>();
+    let turn = 0;
+    const load = () =>
+      (loading ??= import("./globe").then(({ mountGlobe }) => {
+        if (off.signal.aborted) throw new Error("unmounted");
+        globe = mountGlobe(sky, canvas, pins, (id) => explore(id));
+        globe.counts(tally);
+        canvas.hidden = false;
+        sky.querySelector(".earth")!.remove();
+        return globe;
+      }));
+
+    function explore(id: string, animate = true) {
+      const mine = ++turn;
+      if (!panels.some((el) => el.dataset.id === id)) id = "";
+      campus = id;
+      world.classList.add("exploring");
+      for (const el of panels) {
+        el.hidden = el.dataset.id !== id;
+        el.classList.remove("ready");
+      }
+      places.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.campus === id)));
+      sync();
+      const shown = panels.find((el) => !el.hidden)!;
+      const photo = shown.querySelector<HTMLImageElement>(".shot img")?.decode().catch(() => {});
+      const moved = load()
+        .then((g) => g.select(id || null, animate))
+        .catch(() => true);
+      Promise.all([photo, moved]).then(([, done]) => {
+        if (mine === turn && done) shown.classList.add("ready");
+      });
+      if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ behavior: motion.matches ? "smooth" : "auto" });
+    }
+    function leave() {
+      ++turn;
+      campus = null;
+      world.classList.remove("exploring");
+      panels.forEach((el) => (el.hidden = true));
+      places.forEach((b) => b.setAttribute("aria-pressed", "false"));
+      sync();
+      globe?.select(null);
+      starter?.focus({ preventScroll: true });
+    }
+
+    function sync() {
+      const params = new URLSearchParams();
+      const s = pick.value.trim();
+      if (s) params.set("school", schools.find((x) => x.toLowerCase() === s.toLowerCase()) || s);
+      if (q.value.trim()) params.set("q", q.value.trim());
+      if (campus !== null) params.set("campus", campus);
+      const query = params.toString();
+      history.replaceState(history.state, "", (query ? "?" + query : location.pathname) + location.hash);
+    }
 
     function apply() {
       const text = q.value.trim();
@@ -106,17 +183,32 @@ export function Directory() {
       $("none-text").textContent = `No mentors${where}${what}.`;
       $("all-schools").hidden = !s;
       $("clear-q").hidden = !text;
-      const params = new URLSearchParams();
-      if (s) params.set("school", exact || pick.value.trim());
-      if (text) params.set("q", text);
-      const query = params.toString();
-      history.replaceState(history.state, "", (query ? "?" + query : location.pathname) + location.hash);
+
+      // Campus counts follow the same filters as the roster.
+      const bySchool = new Map<string, number>();
+      for (const p of people) if (!p.el.hidden && p.el.dataset.school) bySchool.set(p.el.dataset.school, (bySchool.get(p.el.dataset.school) ?? 0) + 1);
+      for (const b of places) {
+        const n = bySchool.get(b.dataset.school!) ?? 0;
+        b.querySelector(".n")!.textContent = String(n);
+        b.classList.toggle("empty", !n);
+        b.parentElement!.hidden = !b.dataset.school!.toLowerCase().includes(s);
+      }
+      for (const el of panels) {
+        const items = [...el.querySelectorAll<HTMLElement>("li")];
+        if (!items.length) continue;
+        items.forEach((li) => (li.hidden = !!byId.get(li.dataset.id!)?.hidden));
+        const n = items.filter((li) => !li.hidden).length;
+        el.querySelector(".tally")!.textContent = s || text ? `${n} of ${plural(items.length)} match your search` : plural(items.length);
+      }
+      tally = new Map(pins.map((p) => [p.id, bySchool.get(p.name) ?? 0]));
+      globe?.counts(tally);
+      sync();
     }
 
-    // Rows below the fold settle into place together as they scroll in.
+    // Rows and section headings below the fold settle into place once, a row at a time.
     let arrival: IntersectionObserver | undefined;
     function arrive() {
-      const waiting = people.map((p) => p.el).filter((m) => m.getBoundingClientRect().top > innerHeight);
+      const waiting = [...sections, ...people.map((p) => p.el)].filter((m) => m.getBoundingClientRect().top > innerHeight);
       waiting.forEach((m) => m.classList.add("wait"));
       arrival = new IntersectionObserver(
         (entries) =>
@@ -136,56 +228,119 @@ export function Directory() {
     }
     function settle() {
       arrival?.disconnect();
-      document.querySelectorAll(".mentor.wait").forEach((m) => m.classList.remove("wait"));
+      document.querySelectorAll(".wait").forEach((m) => m.classList.remove("wait"));
     }
 
-    // One profile open at a time; its portrait and name carry into the open view.
+    // One profile open at a time. The portrait that was clicked, in the roster, the
+    // opening, or a campus panel, carries into the open profile and back.
     let returnY: number | null = null;
-    function show(target: HTMLDetailsElement | null, after: () => void) {
-      const lead = target || people.find((p) => p.el.open)?.el;
-      const update = () => {
-        people.forEach((p) => (p.el.open = p.el === target));
-        after();
-      };
-      if (!lead || !motion.matches || !document.startViewTransition) return update();
-      lead.classList.add("moving");
-      document.startViewTransition(update).finished.finally(() => lead.classList.remove("moving"));
+    let origin: HTMLElement | null = null;
+    function morph(pairs: [Element | null | undefined, () => Element | null | undefined][], update: () => void) {
+      const names = ["portrait", "who"];
+      if (!pairs[0][0] || !motion.matches || !document.startViewTransition) return update();
+      const after: (Element | null | undefined)[] = [];
+      pairs.forEach(([before], i) => tag(before, names[i]));
+      document
+        .startViewTransition(() => {
+          pairs.forEach(([before]) => tag(before, ""));
+          update();
+          pairs.forEach(([, next], i) => tag(after[i] = next(), names[i]));
+        })
+        .finished.finally(() => after.forEach((el) => tag(el, "")));
+    }
+    const portrait = (from: HTMLElement) => from.closest(".lead, li")?.querySelector("img");
+    const own = (el: HTMLDetailsElement): [Element | null, () => Element | null][] => [
+      [el.querySelector(".frame"), () => el.querySelector(".frame")],
+      [el.querySelector(".who"), () => el.querySelector(".who")],
+    ];
+
+    function open(el: HTMLDetailsElement, from: HTMLElement | null, push = true) {
+      settle();
+      if (el.hidden) {
+        q.value = pick.value = "";
+        apply();
+      }
+      if (!people.some((p) => p.el.open)) {
+        returnY = scrollY;
+        origin = from;
+      }
+      if (push) {
+        const url = location.pathname + location.search + "#" + el.id;
+        history[history.state?.profile ? "replaceState" : "pushState"]({ profile: el.id }, "", url);
+      }
+      const pairs = from && !el.contains(from) ? [[portrait(from), () => el.querySelector(".frame")] as const] : own(el);
+      morph([...pairs] as [Element | null, () => Element | null][], () => {
+        people.forEach((p) => (p.el.open = p.el === el));
+        reveal(el);
+      });
+    }
+    function close(el: HTMLDetailsElement) {
+      const back = origin?.isConnected ? origin : null;
+      origin = null;
+      const pairs = back && !el.contains(back) ? [[el.querySelector(".frame"), () => portrait(back)] as const] : own(el);
+      morph([...pairs] as [Element | null, () => Element | null][], () => {
+        el.open = false;
+        if (returnY === null) reveal(el);
+        else scrollTo(0, returnY);
+        returnY = null;
+        (back ?? el.querySelector("summary")!).focus({ preventScroll: true });
+        const mark = back && !el.contains(back) ? back.closest(".lead, li") : el;
+        mark?.classList.remove("returned");
+        void (mark as HTMLElement | null)?.offsetWidth;
+        mark?.classList.add("returned");
+      });
     }
     function reveal(el: HTMLElement) {
       const top = el.getBoundingClientRect().top;
       if (top < 0 || top > innerHeight * 0.2) scrollTo(0, scrollY + top - 24);
     }
-    function restore(el: HTMLElement) {
-      if (returnY === null) reveal(el);
-      else scrollTo(0, returnY);
-      returnY = null;
-      el.querySelector("summary")!.focus({ preventScroll: true });
-    }
-    const linked = () => {
-      const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      return el?.classList.contains("mentor") ? (el as HTMLDetailsElement) : null;
-    };
+    const linked = () => byId.get(decodeURIComponent(location.hash.slice(1))) ?? null;
 
     people.forEach(({ el }) =>
       listen(el.querySelector("summary")!, "click", (e) => {
         e.preventDefault();
-        settle();
-        if (el.open) {
-          if (history.state?.profile) return history.back();
-          history.replaceState(null, "", location.pathname + location.search);
-          return show(null, () => restore(el));
-        }
-        if (!people.some((p) => p.el.open)) returnY = scrollY;
-        const url = location.pathname + location.search + "#" + el.id;
-        history[history.state?.profile ? "replaceState" : "pushState"]({ profile: el.id }, "", url);
-        show(el, () => reveal(el));
+        if (!el.open) return open(el, el.querySelector("summary"));
+        if (history.state?.profile) return history.back();
+        history.replaceState(null, "", location.pathname + location.search);
+        close(el);
       }),
     );
+    listen<MouseEvent>(document, "click", (e) => {
+      const target = e.target as Element;
+      const opener = target.closest<HTMLAnchorElement>("a[data-open]");
+      const el = opener && byId.get(opener.hash.slice(1));
+      if (el && !(e.metaKey || e.ctrlKey || e.shiftKey || e.button)) {
+        e.preventDefault();
+        if (el.open) reveal(el);
+        else open(el, opener);
+        return;
+      }
+      const chooser = target.closest<HTMLElement>("[data-campus]");
+      if (chooser) {
+        if (campus === null) starter = chooser;
+        explore(chooser.dataset.campus!);
+      }
+      const zoom = target.closest<HTMLElement>("[data-zoom]");
+      if (zoom) load().then((g) => g.zoom(+zoom.dataset.zoom!), () => {});
+      if (target.closest(".panel .close")) leave();
+    });
+    places.forEach((b) => {
+      const show = () => globe?.hover(b.dataset.campus!);
+      const hide = () => globe?.hover(null);
+      listen(b, "pointerenter", show);
+      listen(b, "focus", show);
+      listen(b, "pointerleave", hide);
+      listen(b, "blur", hide);
+    });
+    listen<KeyboardEvent>(document, "keydown", (e) => {
+      if (e.key === "Escape" && campus !== null && !people.some((p) => p.el.open) && e.target !== q && e.target !== pick) leave();
+    });
     listen(window, "popstate", () => {
       const target = linked();
-      const open = people.find((p) => p.el.open)?.el;
-      if (target === open) return;
-      show(target, () => (target ? reveal(target) : restore(open!)));
+      const current = people.find((p) => p.el.open)?.el;
+      if (target === current) return;
+      if (target) open(target, null, false);
+      else if (current) close(current);
     });
 
     const typed = () => {
@@ -213,17 +368,25 @@ export function Directory() {
     const start = new URLSearchParams(location.search);
     q.value = start.get("q") || "";
     pick.value = start.get("school") || "";
+    if (start.has("campus")) explore(start.get("campus")!, false);
     apply();
     const first = linked();
     if (first) {
+      if (first.hidden) {
+        q.value = pick.value = "";
+        apply();
+      }
       first.open = true;
       first.scrollIntoView();
     } else if (!location.search && motion.matches && matchMedia("(min-width: 641px)").matches) {
       arrive();
     }
+    const idle = window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 1200));
+    idle(() => load().catch(() => {}));
     return () => {
       off.abort();
       settle();
+      globe?.destroy();
     };
   }, []);
 

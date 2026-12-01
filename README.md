@@ -92,6 +92,38 @@ the CAUSE team's export script, which reads the mentor tracker and
 applications; those spreadsheets hold private data and stay out of this
 repository.
 
+### Campuses and the globe
+
+The top of `/mentors` shows a lead mentor in front of a globe facing the
+Philippines. The lead is set by `LEAD` in `src/app/mentors/page.tsx` and uses a
+larger portrait, `public/mentors/<id>-large.jpg` (960 by 1200). "Show ... on the
+globe" and "Browse universities on the globe" open the globe: it turns to the
+campus and a panel lists the mentors there under a campus photograph. Every
+university is also in the list below the globe, which keeps working when the
+globe cannot be drawn.
+
+Campus data is in [`src/content/campuses.json`](src/content/campuses.json),
+one record per university named in `mentors.json`:
+
+| Field | Meaning |
+| --- | --- |
+| `school` | Must match `school` in `mentors.json` |
+| `id` | URL value (`/mentors?campus=williams-college`) and photo filename |
+| `wiki` | Wikipedia article the coordinates and photo were taken from |
+| `lat`, `lon` | Campus coordinates from Wikidata |
+| `photo` | `file`, `artist`, `license`, and `url` of the Wikimedia Commons image saved as `public/campuses/<id>.jpg`, or `null` for none |
+
+Only photos released as public domain, CC0, CC BY, or CC BY-SA are used, and
+each is credited with its author and license, linked to its Commons page,
+wherever it appears. The CAUSE team's fetch script refreshes the file; check a
+new school's coordinates and photo by hand before publishing.
+
+The address bar keeps `q`, `school`, and `campus` in step with the search, the
+university filter, and the open campus; `#<id>` opens a profile and Back closes
+it. Land outlines come from `world-atlas` (Natural Earth, public domain): the
+coarse outline is drawn into the page at build time, and the detailed one loads
+only when the globe is zoomed in.
+
 ## Page structure
 
 The home page has anchored sections: Home (with mentor portraits), About,
@@ -127,9 +159,11 @@ the only accent, used for link underlines, search matches, and focus
 | `line` | `#30353e` | Rules between items |
 | `sky` | `#6dcff6` | Accent from the logo |
 
-Motion is limited to the directory: rows settle in once as they scroll into
-view, and an opening profile carries its portrait and name into place. Both
-are skipped when the visitor prefers reduced motion.
+Motion is limited to the directory. While the page first scrolls, the globe
+swells slightly and the lead portrait settles toward the roster; section rules
+draw in and portraits open once as rows arrive; the globe turns the short way
+round to a chosen campus; and an opening profile carries its portrait and name
+into place. All of it is skipped when the visitor prefers reduced motion.
 
 Logo files in `public/brand/`: `*-light.webp` have a transparent background
 for light surfaces (the lockup's subtitle is recolored to midnight so it stays
