@@ -12,18 +12,23 @@ export function Guides() {
   return (
     <Section
       id="guides"
-      title="Guides"
-      intro="Slides and guides from past CAUSE workshops and webinars, free to download. Each is dated, so check details such as costs against current sources."
+      title="Guides from past workshops."
+      intro={
+        <p className="text-muted">
+          Slides and guides from CAUSE workshops and webinars, free to download. Each is dated, so check details such as costs
+          against current sources.
+        </p>
+      }
     >
-      <ul>
+      <ul className="grid gap-x-12 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
         {guides.map((g) => (
-          <li key={g.file} className="border-t border-line py-6 first:border-t-0 first:pt-0">
+          <li key={g.file} className="flex flex-col border-t border-line pt-5">
             <h3 className="text-xl font-semibold">{g.title}</h3>
             <p className="mt-1 font-serif italic text-muted">
               {g.from}, {g.length}
             </p>
-            <p className="mt-2 max-w-[34em] text-pretty">{g.summary}</p>
-            <a href={`/guides/${g.file}`} className="more mt-3">
+            <p className="mt-3 mb-5 text-pretty">{g.summary}</p>
+            <a href={`/guides/${g.file}`} className="more mt-auto self-start">
               Download PDF ({size(g.file)})
             </a>
           </li>

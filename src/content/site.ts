@@ -11,7 +11,7 @@
 /**
  * Impact figures from the August 2026 About Us draft. They have NOT been
  * independently audited. Keep this `false` until the CAUSE team confirms the
- * numbers; the site then shows qualitative milestones instead.
+ * numbers; until then the home page shows only counts taken from the mentor list.
  */
 export const SHOW_UNCONFIRMED_METRICS = false;
 
@@ -51,27 +51,7 @@ export const hero = {
   title: "Opportunity should have no borders.",
   subtitle:
     "Helping Filipino students navigate pathways to higher education around the world.",
-  belief: "Talent is everywhere, but opportunity is not.",
 };
-
-/** Shown in place of numbers while SHOW_UNCONFIRMED_METRICS is false. */
-export const milestones = [
-  {
-    label: "Since 2018",
-    detail:
-      "Founded by three scholarship recipients and run by students ever since.",
-  },
-  {
-    label: "Nationwide",
-    detail:
-      "Supporting students from Luzon, the Visayas, and Mindanao, not just Metro Manila.",
-  },
-  {
-    label: "One-on-one",
-    detail:
-      "Individual mentorship from students studying at universities around the world.",
-  },
-];
 
 /** August 2026 draft figures, awaiting team confirmation. */
 export const metrics = [
@@ -104,16 +84,16 @@ export const programs = [
     summary:
       "A webinar series that supplements one-on-one mentorship. Sessions move from general questions to specifics, led by invited mentors.",
     topics: [
-      "Application timelines and what to prepare",
-      "Letters of recommendation",
-      "Awards and extracurriculars",
-      "Essays: Common App and supplementals",
-      "Interviews",
-      "Planning ahead in Grade 11",
-      "Living and studying abroad",
-      "Applying for financial aid",
-      "Next steps after decisions",
-      "Graduate studies",
+      "application timelines",
+      "recommendation letters",
+      "awards and extracurriculars",
+      "Common App and supplemental essays",
+      "interviews",
+      "planning ahead in Grade 11",
+      "living and studying abroad",
+      "financial aid",
+      "next steps after decisions",
+      "graduate studies",
     ],
   },
   {

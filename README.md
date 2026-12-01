@@ -62,7 +62,7 @@ Switches at the top of that file control content that still needs sign-off:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `SHOW_UNCONFIRMED_METRICS` | `false` | When `true`, the impact strip shows the August 2026 figures (250+ mentees, 160+ mentors, 90+ universities, $13.2M in reported scholarships) with a "not independently audited" note. When `false`, it shows qualitative milestones instead. |
+| `SHOW_UNCONFIRMED_METRICS` | `false` | When `true`, the impact strip shows the August 2026 figures (250+ mentees, 160+ mentors, 90+ universities, $13.2M in reported scholarships) with a "not independently audited" note. When `false`, the home page shows only counts computed from `mentors.json` (mentors, universities) and the founding year. |
 | `CONTACT_EMAIL` | `null` | When set, each "Get involved" card gets a `mailto:` link. Until then, cards say that applications will be announced through official CAUSE channels. |
 | `OFFICIAL_LINKS` | `[]` | Verified social or web links shown in the footer. |
 | `gallery` | `[]` | Photos for the Impact section. Put files in `public/photos/` and list each one with `src` and descriptive `alt` text. |
@@ -73,7 +73,9 @@ Switches at the top of that file control content that still needs sign-off:
 open profile for each mentor. Its data is
 [`src/content/mentors.json`](src/content/mentors.json), one record per mentor,
 with portraits in `public/mentors/<id>.jpg` (480 by 600). The home page shows
-six of the portraits and links to the directory.
+six of the portraits in the hero, three mentors' own words under "Mentors who
+have been where you are" (ids listed in `Voices.tsx`), and a map of their
+campuses.
 
 | Field | Meaning |
 | --- | --- |
@@ -153,9 +155,24 @@ third-party content first, then add the file and an entry.
 
 ## Page structure
 
-The home page has anchored sections: Home (with mentor portraits), About,
-Programs, How mentorship works, Impact, Get involved, and the footer. `/mentors`
-is the directory. The header collapses into a disclosure menu on small screens.
+The home page runs, top to bottom: the hero (title, counts from the mentor
+list, six mentor portraits over a campus photograph); About, with the reach map;
+Programs, with the four steps of mentorship; mentor quotes; Guides; where
+mentees have been admitted and the organizations CAUSE has worked with; and Get
+involved, two full-bleed campus photographs for mentees (UP Diliman) and
+mentors (Penn), each credited, then partners and the one application notice.
+Anchors: `#about`, `#programs` (`#mentorship`, `#workshops`, `#outreach`,
+`#how-it-works`), `#voices`, `#guides`, `#impact`, `#get-involved` (`#mentees`,
+`#mentors`, `#partners`).
+
+The reach map (`ReachMap.tsx`) is drawn at build time from `campuses.json` and
+`mentors.json`: a dot per campus sized by its mentors and a great-circle line
+to each campus abroad, on a Natural Earth projection centered on the Pacific.
+The land is served separately as `/world.svg` (`src/app/world.svg/route.ts`) so
+it stays out of the page's HTML. The lines draw out once when the map scrolls
+into view, unless the visitor prefers reduced motion.
+
+`/mentors` is the directory. The header collapses into a disclosure menu on small screens.
 There is also a custom 404 page.
 
 ## Sources
@@ -171,8 +188,10 @@ CAUSE Philippines documents. Access to them is restricted to the team.
 
 ## Design
 
-A charcoal page where the mentors' photos carry the color. Each section is a
-heading on the left and content on the right under an ivory rule; lists are
+A charcoal page where the mentors' and campuses' photos carry the color. Home
+page sections are full-width bands that alternate between the canvas and the
+slightly lighter surface, each opening with a large heading and its intro side
+by side, then content laid out to suit it (map, columns, quotes, grid); lists are
 separated by quiet rules rather than cards. The sky blue of the CAUSE logo is
 the only accent, used for link underlines, search matches, and focus
 (`src/app/globals.css`):
@@ -180,13 +199,14 @@ the only accent, used for link underlines, search matches, and focus
 | Token | Hex | Use |
 | --- | --- | --- |
 | `canvas` | `#171a20` | Page background |
-| `surface` | `#20242b` | Open mentor profile, input fields |
+| `surface` | `#20242b` | Alternate home page bands, open mentor profile, input fields |
 | `ink` | `#f3efe7` | Text (15.2:1 on canvas) |
 | `muted` | `#b4bac3` | Secondary text (8.9:1) |
 | `line` | `#30353e` | Rules between items |
 | `sky` | `#6dcff6` | Accent from the logo |
 
-Motion is limited to the directory. While the page first scrolls, the globe
+On the home page, motion is limited to the hero's campus crossfade and the reach
+map's lines drawing out once. Everything else that moves is in the directory. While the page first scrolls, the globe
 swells slightly and the lead portrait settles toward the roster; section rules
 draw in and portraits open once as rows arrive; the globe turns the short way
 round to a chosen campus; and an opening profile carries its portrait and name
