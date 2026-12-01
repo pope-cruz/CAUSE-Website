@@ -9,7 +9,7 @@ import { Sequence } from "./Sequence";
 // The prints in the box, front first; scripts/build_directory_site.py exports a -large portrait for each.
 const PRINTS = ["euclid-soringa", "davis-nicholo-magpantay", "john-reymond-logan"];
 // Pennants on the cork, each from a university where CAUSE mentors study.
-const PENNANTS = ["Harvard University", "Yale University", "Princeton University", "Stanford University"];
+const PENNANTS = ["Harvard University", "Yale University", "Princeton University", "Stanford University"].filter((s) => mentors.some((m) => m.school === s));
 
 // A Pacific map from the Philippines to California, drawn once at build time.
 const [W, H] = [600, 400];

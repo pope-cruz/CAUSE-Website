@@ -45,7 +45,7 @@ const SCHOOLS: Record<string, [short: string, felt?: string, letters?: string]> 
   "University of Santo Tomas": ["UST", "#fcbf15", "#000000"],
   "University of Sydney": ["Sydney"],
   "University of Texas at Austin": ["Texas", "#bf5700", "#ffffff"],
-  "University of Toronto Scarborough": ["U of T Scarborough", "#00204e", "#ffffff"],
+  "University of Toronto Scarborough": ["UTSC", "#00204e", "#ffffff"],
   "University of the Philippines Diliman": ["UP Diliman", "#8b0038", "#ffffff"],
   "University of the Philippines Manila": ["UP Manila", "#8b0038", "#ffffff"],
   "Vanderbilt University": ["Vanderbilt", "#000000", "#cfae70"],
@@ -89,7 +89,7 @@ export function Pennant({ name, className }: { name: string; className?: string 
 export function Badge({ name }: { name: string }) {
   const { short, felt, letters } = school(name);
   const longest = Math.max(...short.split(" ").map((w) => w.length));
-  const size = `${Math.min(17, Math.round(50 / (longest * 0.55)))}px`;
+  const size = `${Math.min(18, Math.round(52 / (longest * 0.5)))}px`;
   return (
     <span className="badge" style={{ "--felt": felt, "--letters": letters, "--size": size } as React.CSSProperties} aria-hidden="true">
       <span>{short}</span>
