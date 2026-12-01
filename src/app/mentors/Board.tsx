@@ -8,15 +8,15 @@ import { Badge, Pennant, school } from "./schools";
 import { Sequence } from "./Sequence";
 
 // The prints in the box, front first; scripts/build_directory_site.py exports a -large portrait for each.
-const PRINTS = ["euclid-soringa", "davis-nicholo-magpantay", "john-reymond-logan"];
+const PRINTS = ["carl-audric-guia", "matt-angelo-sareno", "aryenne-ysabelle-rodrigo", "miguel-concha"];
 // Pennants on the cork, each from a university where CAUSE mentors study.
 const PENNANTS = ["Harvard University", "Yale University", "Princeton University", "Stanford University"].filter((s) => mentors.some((m) => m.school === s));
 
-// A Pacific map from the Philippines to California, drawn once at build time.
+// A Pacific map from the Philippines to New England, drawn once at build time.
 const [W, H] = [600, 400];
 const projection = geoNaturalEarth1()
   .rotate([-170, 0])
-  .fitExtent([[0, 0], [W, H]], { type: "MultiPoint", coordinates: [[88, -8], [-112, -8], [88, 50], [-112, 50]] })
+  .fitExtent([[0, 0], [W, H]], { type: "MultiPoint", coordinates: [[88, -8], [-62, -8], [88, 50], [-62, 50]] })
   .clipExtent([[0, 0], [W, H]]);
 const path = geoPath(projection).digits(1);
 
