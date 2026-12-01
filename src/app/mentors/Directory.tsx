@@ -347,7 +347,7 @@ export function Directory() {
     // Rows and section headings below the fold settle into place once, a row at a time.
     let arrival: IntersectionObserver | undefined;
     function arrive() {
-      const waiting = [...sections, ...people.map((p) => p.el)].filter((m) => m.getBoundingClientRect().top > innerHeight);
+      const waiting = [...sections.map((s) => s.querySelector<HTMLElement>(".tag")!), ...people.map((p) => p.el)].filter((m) => m.getBoundingClientRect().top > innerHeight);
       waiting.forEach((m) => m.classList.add("wait"));
       arrival = new IntersectionObserver(
         (entries) =>

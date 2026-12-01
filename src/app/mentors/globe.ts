@@ -8,10 +8,9 @@ export type Globe = ReturnType<typeof mountGlobe>;
 type View = { center: Place; k: number; x: number; y: number; r: number };
 type Mark = { x: number; y: number; pins: Pin[] };
 
-const INK = "#f3efe7";
-const SKY = "#6dcff6";
-const CHOSEN = "#f2554a"; // the selected campus, as in the stack and the index
-const CANVAS = "#171a20";
+const INK = "#13254f";
+const RED = "#d8232a"; // the selected or hovered campus, as in the stack and the index
+const PAPER = "#f6eed8";
 const MERGE = 18; // pins closer than this many pixels draw as one cluster
 // Zoom levels as the globe's radius on screen, so a phone and a desktop frame a campus alike.
 const ZOOM = { campus: 1400, labels: 2600, max: 8000 };
@@ -99,12 +98,22 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
     ctx.strokeStyle = SHADE.coast;
     ctx.stroke();
 
+    // The brass meridian ring the globe turns in.
+    const brass = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+    SHADE.ring.forEach((c, i) => brass.addColorStop(i / 2, c));
+    ctx.beginPath();
+    ctx.arc(x, y, r * 1.045, 0, 2 * Math.PI);
+    ctx.lineWidth = Math.max(4, r * 0.04);
+    ctx.strokeStyle = brass;
+    ctx.stroke();
+    ctx.lineWidth = 0.6;
+
     // The way from the Philippines to the chosen campus, drawn as the camera travels.
     const pin = exploring() && pins.find((p) => p.id === selected);
     if (pin && geoDistance(HOME, pin.at) > 0.05) {
       ctx.beginPath();
       path({ type: "LineString", coordinates: [HOME, geoInterpolate(HOME, pin.at)(reach)] });
-      ctx.strokeStyle = "rgba(242, 85, 74, 0.8)";
+      ctx.strokeStyle = "rgba(216, 35, 42, 0.85)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
@@ -123,7 +132,7 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
       if (filtering && !counts.get(pin.id) && pin.id !== selected) {
         ctx.beginPath();
         ctx.arc(px, py, 2, 0, 2 * Math.PI);
-        ctx.fillStyle = "rgba(243, 239, 231, 0.2)";
+        ctx.fillStyle = "rgba(19, 37, 79, 0.25)";
         ctx.fill();
         continue;
       }
@@ -150,9 +159,9 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
       if (m.pins.length > 1) {
         ctx.beginPath();
         ctx.arc(m.x, m.y, 11, 0, 2 * Math.PI);
-        ctx.fillStyle = "rgba(23, 26, 32, 0.85)";
+        ctx.fillStyle = PAPER;
         ctx.fill();
-        ctx.strokeStyle = m.pins.some((p) => p.id === hovered) ? SKY : INK;
+        ctx.strokeStyle = m.pins.some((p) => p.id === hovered) ? RED : INK;
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.fillStyle = INK;
@@ -167,7 +176,7 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
       const size = filtering ? 3 + Math.min(4, 1.5 * Math.sqrt((counts.get(pin.id) ?? 1) - 1)) : 3;
       ctx.beginPath();
       ctx.arc(m.x, m.y, on ? size + 1.5 : size, 0, 2 * Math.PI);
-      ctx.fillStyle = on ? SKY : counts.get(pin.id) ? INK : "rgba(243, 239, 231, 0.35)";
+      ctx.fillStyle = on ? RED : counts.get(pin.id) ? INK : "rgba(19, 37, 79, 0.35)";
       ctx.fill();
       if (on) labels.unshift([pin.name, m.x, m.y, true]);
       else if (radius() >= ZOOM.labels) labels.push([pin.name, m.x, m.y, false]);
@@ -175,12 +184,12 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
     if (chosen) {
       ctx.beginPath();
       ctx.arc(chosen.x, chosen.y, 9, 0, 2 * Math.PI);
-      ctx.strokeStyle = CHOSEN;
+      ctx.strokeStyle = RED;
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(chosen.x, chosen.y, 4.5, 0, 2 * Math.PI);
-      ctx.fillStyle = CHOSEN;
+      ctx.fillStyle = RED;
       ctx.fill();
       labels.unshift([chosen.pins[0].name, chosen.x + 4, chosen.y, true]);
       shown.push(chosen);
@@ -202,9 +211,9 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
       taken.push(box);
       ctx.textAlign = left ? "right" : "left";
       const at = left ? x - 10 : x + 10;
-      ctx.strokeStyle = CANVAS;
+      ctx.strokeStyle = PAPER;
       ctx.strokeText(text, at, y);
-      ctx.fillStyle = strong ? INK : "rgba(243, 239, 231, 0.8)";
+      ctx.fillStyle = strong ? INK : "rgba(19, 37, 79, 0.85)";
       ctx.fillText(text, at, y);
     }
     return shown;

@@ -2,7 +2,7 @@ import mentors from "@/content/mentors.json";
 
 type Mentor = (typeof mentors)[number];
 
-const initials = (name: string) =>
+export const initials = (name: string) =>
   name
     .split(/\s+/)
     .filter((w) => /^\p{Lu}/u.test(w))

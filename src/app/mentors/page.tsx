@@ -5,7 +5,7 @@ import mentors from "@/content/mentors.json";
 import { Board } from "./Board";
 import { Directory } from "./Directory";
 import { HOME, LIGHT, SHADE, land, orthographic } from "./earth";
-import { Print } from "./Print";
+import { Print, initials } from "./Print";
 import "./board.css";
 import "./directory.css";
 
@@ -48,10 +48,16 @@ function Earth() {
       <defs>
         {light("ocean", SHADE.ocean)}
         {light("land", SHADE.land)}
+        <linearGradient id="brass" gradientUnits="userSpaceOnUse" x1="-500" y1="-500" x2="500" y2="500">
+          {SHADE.ring.map((c, i) => (
+            <stop key={c} offset={i / 2} stopColor={c} />
+          ))}
+        </linearGradient>
       </defs>
       <circle r="500" fill="url(#ocean)" />
       <path d={path(geoGraticule10()) ?? ""} fill="none" stroke={SHADE.grid} strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
       <path d={path(land) ?? ""} fill="url(#land)" stroke={SHADE.coast} strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
+      <circle r="522" fill="none" stroke="url(#brass)" strokeWidth="20" />
     </svg>
   );
 }
@@ -61,8 +67,10 @@ function CampusPanel({ c }: { c: Campus }) {
   const people = mentors.filter((m) => m.school === c.school);
   return (
     <section className="campus" data-id={c.id} hidden aria-labelledby={`at-${c.id}`}>
-      <h2 id={`at-${c.id}`}>{c.school}</h2>
-      <p className="tally">{plural(people.length)}</p>
+      <header className="slip">
+        <h2 id={`at-${c.id}`}>{c.school}</h2>
+        <p className="tally">{plural(people.length)}</p>
+      </header>
       <div className="pile">
         {c.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -112,12 +120,16 @@ function Entry({ m }: { m: Mentor }) {
   return (
     <details className="mentor" id={m.id} data-search={`${m.search} ${m.class}`} data-help={m.expertise.join("|")} data-school={m.school}>
       <summary>
-        {m.photo ? (
-          <span className="frame">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+        <span className="frame">
+          {m.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
             <img className="photo" src={`/mentors/${m.id}.jpg`} alt="" loading="lazy" />
-          </span>
-        ) : null}
+          ) : (
+            <span className="blank" aria-hidden="true">
+              {initials(m.name)}
+            </span>
+          )}
+        </span>
         <span className="text">
           <span className="who">{m.name}</span>
           {m.founder ? <span className="founder">CAUSE Founder</span> : null}
@@ -240,7 +252,7 @@ export default function MentorsPage() {
         </div>
         <div className="stacks" aria-live="polite">
           <section className="campus" data-id="" hidden>
-            <p className="tally">Choose a university on the globe or in the list to see its mentors.</p>
+            <p className="tally slip">Choose a university on the globe or in the list to see its mentors.</p>
           </section>
           {campuses.map((c) => (
             <CampusPanel key={c.id} c={c} />
@@ -267,11 +279,13 @@ export default function MentorsPage() {
 
       {sections.map((s, i) => (
         <section key={s.heading} className="group" id={i ? undefined : "list"}>
-          <h2>
-            {s.heading}
-            <span>{s.people.length}</span>
-          </h2>
-          <p className="about">{s.about}</p>
+          <header className="tag">
+            <h2>
+              {s.heading}
+              <span>{s.people.length}</span>
+            </h2>
+            <p className="about">{s.about}</p>
+          </header>
           <div className="roster">
             {s.people.map((m) => (
               <Entry key={m.id} m={m} />

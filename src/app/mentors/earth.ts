@@ -9,12 +9,13 @@ export type Land = ReturnType<typeof outline>;
 /** Where the globe faces before a campus is chosen: the Philippines. */
 export const HOME: Place = [122, 12];
 
-/** Each pair runs from the lit side to the limb. */
+/** An old varnished globe: each pair runs from the lit side to the limb. */
 export const SHADE = {
-  ocean: ["#1a2c40", "#0b121c"],
-  land: ["#5b6474", "#2a303a"],
-  coast: "rgba(243, 239, 231, 0.3)",
-  grid: "rgba(243, 239, 231, 0.06)",
+  ocean: ["#cdd0a6", "#58613f"],
+  land: ["#f4e9cc", "#a98d58"],
+  coast: "rgba(92, 58, 24, 0.75)",
+  grid: "rgba(92, 58, 24, 0.22)",
+  ring: ["#f3dc95", "#9a7428", "#5e4314"],
 } as const;
 
 /** The light sits up and to the left; offsets and reach are in globe radii. */

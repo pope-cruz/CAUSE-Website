@@ -1,172 +1,230 @@
+/*
+ * Below the corkboard the cork carries on to the end of the page, and everything on it is paper pinned to it:
+ * the search on an index card, the globe on a mounted chart, campuses and section names on slips and placards,
+ * and every mentor on a postcard hung from a tack, each a little askew.
+ */
 .directory {
   --photo: 170px;
-  --surface: var(--color-surface);
-  --line: var(--color-line);
-  --muted: var(--color-muted);
-  --accent: var(--color-sky);
-  --chosen: #f2554a; /* the selected campus, wherever it shows: pin, list, and stack */
+  --card: #f2e9d0; /* index cards and the chart, older than the postcards */
+  --sepia: rgba(92, 58, 24, 0.55);
+  --rule: rgba(52, 98, 160, 0.22); /* an index card's blue lines */
+  --muted: var(--pencil);
+  --line: rgba(19, 37, 79, 0.16);
+  --accent: var(--red);
+  --lift: 0 1px 2px rgba(20, 12, 0, 0.3), 0 12px 24px -10px rgba(40, 20, 0, 0.55);
   --reveal: 700ms;
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 88px;
+  color: var(--navy);
 }
-.directory mark { background: none; color: inherit; text-decoration: underline 2px var(--accent); text-underline-offset: 4px; }
-.directory a { text-decoration-line: underline; }
+.directory::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: #d09856 url(/board/cork.jpg); }
+.directory ::selection { background: var(--sun); color: var(--navy); }
+.directory :focus-visible { outline-color: var(--navy); }
+.directory mark { background: none; color: inherit; text-decoration: underline 2px var(--red); text-underline-offset: 4px; }
+.directory a { text-decoration-line: underline; text-decoration-color: var(--red); }
 .directory button { cursor: pointer; }
-.directory .linkish { color: var(--color-ink); font-weight: 600; text-decoration: underline 1px var(--accent); text-underline-offset: 4px; }
-.directory h2 { font-size: 1.4rem; font-weight: 600; line-height: 1.2; }
+.directory .more::before { background: var(--red); }
+.directory .linkish { color: var(--navy); font-weight: 700; text-decoration: underline 1.5px var(--red); text-underline-offset: 4px; }
+.directory h2 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
 .directory h2 span { font-weight: 400; color: var(--muted); margin-left: 0.4em; }
 
-/* Search, and the switch between the two views of the same directory. */
-.directory .mast { padding: 56px 0 8px; scroll-margin-top: 24px; }
-.directory .mast > h2 { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.01em; }
-.directory .find { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; margin-top: 20px; max-width: 760px; }
-.directory .find label { display: block; font-weight: 600; margin-bottom: 6px; }
-.directory :is(.find, .atlas) input { width: 100%; font-size: 1.05rem; padding: 11px 14px; border: 1px solid #6b7280; border-radius: 6px; background: var(--surface); }
+/* Red tacks for paper, a sun-yellow one for the navy placards. */
+:is(.mast, .stage, .slip, .atlas, .mentor, .note, .none)::before,
+:is(.mast, .mentor[open])::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9b92, var(--red) 45%, #7a0d10);
+  box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.4);
+}
+.tag::before { content: ""; position: absolute; top: 9px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, var(--sun) 45%, #9c7410); box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.45); }
+.mast::before { left: 6%; }
+.directory .mast::after { left: 94%; }
+.mentor[open]::before { left: 30%; }
+.mentor[open]::after { left: 70%; }
+
+/* The search, on a ruled index card with its red heading line. */
+.directory .mast {
+  position: relative;
+  max-width: 880px;
+  margin-top: 72px;
+  padding: 34px 40px 6px;
+  background:
+    linear-gradient(var(--red), var(--red)) 0 92px / 100% 1.5px no-repeat,
+    repeating-linear-gradient(transparent 0 29px, var(--rule) 29px 30px) 0 93px / 100% calc(100% - 93px) no-repeat,
+    var(--card);
+  box-shadow: var(--lift);
+  rotate: -0.6deg;
+  scroll-margin-top: 24px;
+}
+.directory .mast > h2 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.01em; }
+.directory .find { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; margin-top: 34px; }
+.directory .find label { display: block; font-weight: 700; margin-bottom: 6px; }
+.directory :is(.find, .atlas) input { width: 100%; font-size: 1.05rem; padding: 11px 14px; border: 1.5px solid rgba(19, 37, 79, 0.55); border-radius: 2px; background: #fffdf6; color: var(--navy); }
 .directory #q { font-size: 1.15rem; padding: 14px 16px; }
-.directory :is(.find, .atlas) input::placeholder { color: #8f96a1; }
-.directory :is(.find, .atlas) input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
-.directory .status { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; color: var(--muted); }
+.directory :is(.find, .atlas) input::placeholder { color: #6b6253; }
+.directory :is(.find, .atlas) input:focus { outline: 2px solid var(--navy); outline-offset: 0; border-color: transparent; }
+.directory .status { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; color: var(--pencil); }
 .directory .best { margin-top: 8px; }
-.views { display: flex; gap: 28px; margin-top: 28px; border-bottom: 1px solid var(--line); }
-.views button { margin-bottom: -1px; padding: 8px 0 10px; border-bottom: 2px solid transparent; color: var(--muted); font-size: 1.1rem; font-weight: 600; }
-.views button:hover { color: var(--color-ink); }
-.views [aria-pressed="true"] { color: var(--color-ink); border-bottom-color: var(--color-ink); }
+.views { display: flex; gap: 28px; margin-top: 26px; border-top: 1px solid var(--line); }
+.views button { padding: 12px 0 14px; border-bottom: 3px solid transparent; color: var(--pencil); font-size: 1.1rem; font-weight: 700; }
+.views button:hover { color: var(--navy); }
+.views [aria-pressed="true"] { color: var(--navy); border-bottom-color: var(--red); }
 [data-view="campuses"] .find .pick { display: none; }
 [data-view="campuses"] .find { grid-template-columns: minmax(0, 1fr); }
 
 /*
- * The campus map: the globe, the selected campus's stack of prints beside it, and an index of every university.
- * Phones stack them in that order; wide screens put the index on the left.
+ * The campus map: the globe on a mounted chart, the chosen campus's stack of prints beside it, and an index card of
+ * every university. Phones stack them in that order; wide screens put the index on the left.
  */
 [data-view="list"] .world { display: none; }
-.world { display: grid; grid-template-areas: "stage" "stacks" "atlas"; grid-template-columns: minmax(0, 1fr); gap: 24px 40px; margin-top: 24px; scroll-margin-top: 24px; }
+.world { display: grid; grid-template-areas: "stage" "stacks" "atlas"; grid-template-columns: minmax(0, 1fr); gap: 40px 44px; margin-top: 52px; scroll-margin-top: 24px; }
 .world .stage { grid-area: stage; position: relative; align-self: start; }
 .sky {
-  --gx: 0.5; --gy: 0.5; --gr: 0.46;
+  --gx: 0.5; --gy: 0.5; --gr: 0.44;
   container-type: inline-size;
   position: relative;
   overflow: hidden;
   aspect-ratio: 1 / 1;
-  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
-  mask-composite: intersect;
+  border: 10px solid var(--paper);
+  background: radial-gradient(ellipse at 40% 35%, #f3ead2, #e2d3ad 75%, #d6c396);
+  box-shadow: var(--lift);
 }
+/* The chart's double neatline, over the globe so it frames even a close view. */
+.sky::after { content: ""; position: absolute; z-index: 1; inset: 6px; border: 1.5px solid var(--sepia); outline: 1px solid var(--sepia); outline-offset: 3px; pointer-events: none; }
 .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .earth {
   position: absolute;
   max-width: none;
+  overflow: visible;
   left: calc((var(--gx) - var(--gr)) * 100%);
   top: calc(var(--gy) * 100% - var(--gr) * 100cqw);
   width: calc(var(--gr) * 200cqw);
   height: auto;
 }
-.zoom { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
-.zoom button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #6b7280; background: rgba(23, 26, 32, 0.85); }
-.zoom button:hover { border-color: var(--color-ink); }
-.zoom svg { width: 18px; height: 18px; fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; }
+.zoom { position: absolute; z-index: 2; right: 22px; bottom: 22px; display: flex; gap: 6px; }
+.zoom button { display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--navy); background: var(--paper); box-shadow: 0 2px 4px rgba(40, 20, 0, 0.3); }
+.zoom button:hover { background: #fff; }
+.zoom svg { width: 18px; height: 18px; fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; }
 
+/* A paper slip pinned above each stack with the campus name and its count. */
 .stacks { grid-area: stacks; min-width: 0; }
-.campus h2 { font-size: 1.6rem; font-weight: 700; text-wrap: balance; }
-.campus h2::before { content: ""; display: inline-block; width: 11px; height: 11px; margin: 0 10px 0.12em 0; border-radius: 50%; background: var(--chosen); vertical-align: middle; }
-.campus .tally { margin-top: 2px; color: var(--muted); }
-.campus[data-id=""] .tally { max-width: 22em; color: var(--color-ink); font: 400 1.15rem/1.45 var(--font-serif); }
+.slip { position: relative; display: inline-block; max-width: 100%; padding: 20px 18px 12px; background: var(--paper); color: var(--navy); box-shadow: var(--lift); rotate: -1.2deg; }
+.campus h2 { font-size: 1.45rem; font-weight: 800; text-wrap: balance; overflow-wrap: anywhere; }
+.campus .tally { margin-top: 2px; color: var(--pencil); }
+.campus[data-id=""] .tally { max-width: 22em; color: var(--navy); font: 400 1.15rem/1.45 var(--font-serif); }
 /* A small stack of the same prints the corkboard uses, with a snapshot of the campus tucked in behind. */
-.pile { display: grid; width: min(100%, 16rem); margin: 40px 0 0 4px; }
+.pile { display: grid; width: min(100%, 16rem); margin: 44px 0 0 4px; }
 .pile > * { grid-area: 1 / 1; }
-.pile .snap { z-index: 0; align-self: start; justify-self: end; width: 74%; aspect-ratio: 4 / 3; object-fit: cover; translate: 34% -8%; rotate: 7deg; border: 6px solid var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 18px -8px rgba(0, 0, 0, 0.6); }
+.pile .snap { z-index: 0; align-self: start; justify-self: end; width: 74%; aspect-ratio: 4 / 3; object-fit: cover; translate: 34% -8%; rotate: 7deg; border: 6px solid var(--paper); box-shadow: var(--lift); }
 .pile .print { align-self: start; transform-origin: 50% 100%; }
 .pile .print[hidden] { display: none; }
 .pile .print[aria-hidden] { cursor: pointer; }
 .pile .print .name { font-size: 1.2rem; }
 .campus:not(.ready) .pile > * { visibility: hidden; }
-.campus .turn { margin-top: 18px; }
-.campus .credit { margin-top: 14px; font-size: 0.8rem; color: var(--muted); }
-.campus .credit a { color: inherit; }
+.campus .turn { display: inline-flex; margin-top: 22px; padding: 6px; background: var(--paper); color: var(--navy); box-shadow: var(--lift); }
+.campus .turn button:hover:not(:disabled) { background: rgba(19, 37, 79, 0.08); }
+.campus .count { font-weight: 700; }
+.campus .credit { display: table; margin-top: 16px; padding: 3px 9px; background: var(--paper); color: var(--pencil); rotate: 0.8deg; box-shadow: 0 1px 3px rgba(40, 20, 0, 0.3); }
 
-/* The index of universities: a compact semi-condensed face, counts in tabular figures. */
-.atlas { grid-area: atlas; min-width: 0; font-family: var(--font-index), var(--font-sans); }
-.atlas h2 { font-family: var(--font-sans); font-size: 1.15rem; }
+/* The index of universities, on a ruled card: a compact semi-condensed face, counts in tabular figures. */
+.atlas { position: relative; grid-area: atlas; min-width: 0; padding: 30px 22px 18px; background: var(--card); box-shadow: var(--lift); rotate: 0.5deg; font-family: var(--font-index), var(--font-sans); }
+.atlas h2 { font-family: var(--font-sans); font-size: 1.15rem; padding-bottom: 8px; border-bottom: 1.5px solid var(--red); }
 .atlas label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.atlas input { margin-top: 10px; font-family: var(--font-sans); }
+.atlas input { margin-top: 12px; font-family: var(--font-sans); }
 .atlas ul { margin-top: 8px; columns: 15rem 3; column-gap: 32px; }
 .atlas li { break-inside: avoid; }
-.atlas button { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 7px 0; text-align: left; font-size: 1rem; line-height: 1.25; border-bottom: 1px solid var(--line); }
+.atlas button { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 7px 0; text-align: left; font-size: 1rem; line-height: 1.25; border-bottom: 1px solid var(--rule); }
 .atlas button::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; translate: 0 -0.1em; background: transparent; }
-.atlas .n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
-.atlas .empty { color: var(--muted); }
-.atlas button:is(:hover, :focus-visible) { color: var(--accent); }
-.atlas [aria-pressed="true"] { font-weight: 700; color: var(--color-ink); }
-.atlas [aria-pressed="true"]::before { background: var(--chosen); }
+.atlas .n { margin-left: auto; color: var(--pencil); font-variant-numeric: tabular-nums; }
+.atlas .empty { color: var(--pencil); }
+.atlas button:is(:hover, :focus-visible) { color: var(--red); }
+.atlas [aria-pressed="true"] { font-weight: 700; color: var(--navy); }
+.atlas [aria-pressed="true"]::before { background: var(--red); }
 
 @media (min-width: 780px) {
   .world { grid-template-areas: "stage stacks" "atlas atlas"; grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); }
-  .sky { aspect-ratio: 5 / 4; --gr: 0.38; }
+  .sky { aspect-ratio: 5 / 4; --gr: 0.37; }
 }
 @media (min-width: 1180px) {
   .world { grid-template-areas: "atlas stage stacks"; grid-template-columns: 15rem minmax(0, 1fr) 19rem; }
   /* The index is as tall as the globe and scrolls within itself. */
   .atlas { contain: size; display: flex; flex-direction: column; height: 100%; }
-  .atlas ul { flex: 1; min-height: 0; overflow-y: auto; columns: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: #4a505b transparent; }
+  .atlas ul { flex: 1; min-height: 0; overflow-y: auto; columns: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: var(--sepia) transparent; }
 }
 
 /* The mentor list. On the campus map, only an open profile shows below the map. */
 [data-view="campuses"] :is(.none, .group:not(:has(.mentor[open])), .group > :not(.roster), .roster > :not([open])) { display: none; }
-.directory .group { margin-top: 40px; }
-.directory .group::before { content: ""; display: block; height: 1px; margin-bottom: 16px; background: var(--color-ink); transform-origin: left; }
-.directory .about { margin: 2px 0 16px; color: var(--muted); }
-.directory .roster { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 96px; }
+.directory .group { margin-top: 72px; }
+/* Each section's name on a navy placard, pinned crooked like the one on the board. */
+.tag { position: relative; display: inline-block; max-width: 100%; padding: 28px 26px 18px; background: var(--navy); color: #fbf3df; rotate: -1.4deg; box-shadow: var(--lift); }
+.tag h2 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.01em; }
+.tag h2 span { color: var(--sun); font-weight: 700; }
+.tag .about { margin-top: 4px; font: 400 1.05rem/1.4 var(--font-serif); color: #e9dfc6; }
+.directory .roster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 48px; align-items: start; margin-top: 40px; }
 
-.mentor { display: flow-root; border-top: 1px solid var(--line); padding: 28px 0 36px; scroll-margin-top: 24px; }
+/* A mentor on a postcard, hanging from its tack, each at its own small angle. */
+.mentor {
+  position: relative;
+  display: flow-root;
+  padding: 26px 26px 24px;
+  background: var(--paper);
+  color: #1d2027;
+  box-shadow: var(--lift);
+  rotate: var(--tilt, 0deg);
+  transform-origin: 50% 13px;
+  scroll-margin-top: 24px;
+}
+.roster > .mentor:nth-child(5n + 1) { --tilt: -1deg; }
+.roster > .mentor:nth-child(5n + 2) { --tilt: 0.7deg; }
+.roster > .mentor:nth-child(5n + 3) { --tilt: 0.3deg; }
+.roster > .mentor:nth-child(5n + 4) { --tilt: -0.5deg; }
+.roster > .mentor:nth-child(5n) { --tilt: 1.1deg; }
 .mentor > summary { display: block; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mentor > summary::-webkit-details-marker { display: none; }
 .mentor > summary:focus-visible { outline: none; }
-.mentor:has(> summary:focus-visible) { outline: 2px solid var(--accent); outline-offset: 8px; }
-.mentor .frame { float: left; width: var(--photo); aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface); clip-path: inset(0); }
+.mentor:has(> summary:focus-visible) { outline: 2px solid var(--navy); outline-offset: 6px; }
+.mentor .frame { float: left; width: var(--photo); aspect-ratio: 4 / 5; overflow: hidden; background: #e6dfcf; clip-path: inset(0); }
 .mentor .photo { width: 100%; height: 100%; object-fit: cover; }
+.mentor .blank { display: grid; place-items: center; height: 100%; color: #6b6253; font: 400 calc(var(--photo) * 0.3)/1 var(--font-serif); letter-spacing: 0.04em; }
 .mentor .text { display: block; }
-.mentor .frame + .text { margin-left: calc(var(--photo) + 28px); }
-.mentor .who { display: block; font-size: 1.75rem; font-weight: 600; line-height: 1.12; letter-spacing: -0.005em; text-wrap: balance; overflow-wrap: anywhere; }
-.mentor .founder { display: block; margin-top: 4px; font-weight: 600; }
-.mentor .id { display: block; margin-top: 6px; }
-.mentor .school { font-weight: 600; }
-.mentor .field { display: block; color: var(--muted); }
-.mentor .words, .mentor .why { display: block; font: 400 1.1rem/1.55 var(--font-serif); margin-top: 14px; max-width: 34em; }
-.mentor .why.help { font: inherit; color: var(--muted); }
-.mentor .more { margin-top: 14px; }
+.mentor .frame + .text { margin-left: calc(var(--photo) + 24px); }
+.mentor .who { display: block; font-size: 1.6rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; color: var(--navy); text-wrap: balance; overflow-wrap: anywhere; }
+.mentor .founder { display: block; margin-top: 4px; font-weight: 700; color: var(--red); }
+.mentor .id { display: block; margin-top: 5px; font: italic 400 1.05rem/1.35 var(--font-serif); color: var(--pencil); }
+.mentor .school { font-weight: 400; }
+.mentor .field { display: block; margin-top: 2px; color: var(--pencil); }
+.mentor .words, .mentor .why { display: block; font: 400 1.08rem/1.55 var(--font-serif); margin-top: 12px; max-width: 34em; }
+.mentor .why.help { font: inherit; color: var(--pencil); }
+.mentor .more { margin-top: 12px; color: var(--navy); font-weight: 700; }
 .mentor .more .shut, .mentor[open] .more .opened, .mentor[open] .words, .mentor[open] .why { display: none; }
 .mentor[open] .more .shut { display: inline; }
 .mentor .x { display: none; }
 
 /*
- * An open profile is the back of the print: the same paper, a small portrait, the name in the print's voice,
+ * An open profile is the back of the print: laid straight and pinned at both corners, a small portrait,
  * the introduction and subjects on the broad side, and the record's facts and contact in a narrow column.
  */
 .mentor[open] {
   --photo: 112px;
-  --muted: var(--pencil);
-  --line: rgba(19, 37, 79, 0.15);
-  --accent: var(--red);
-  position: relative;
+  --tilt: 0deg;
   grid-column: 1 / -1;
   max-width: 62rem;
-  margin: 8px 0;
-  padding: 36px 40px 40px;
-  border-top-color: transparent;
-  background: var(--paper);
-  color: #1d2027;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 18px 40px -16px rgba(0, 0, 0, 0.6);
+  padding: 40px 40px 40px;
+  box-shadow: 0 1px 2px rgba(20, 12, 0, 0.3), 0 22px 44px -16px rgba(40, 20, 0, 0.6);
   transform-origin: left center;
 }
-.mentor[open] .frame { background: #e6dfcf; }
-.mentor[open] .frame + .text { margin-left: calc(var(--photo) + 28px); }
 .mentor[open] > summary .text { padding-right: 48px; }
-.mentor[open] .who { font-size: 2.4rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.015em; color: var(--navy); }
-.mentor[open] .founder { color: var(--navy); }
-.mentor[open] .id { font: italic 400 1.15rem/1.4 var(--font-serif); color: var(--pencil); }
-.mentor[open] .school { font-weight: 400; }
+.mentor[open] .who { font-size: 2.4rem; line-height: 1.05; letter-spacing: -0.015em; }
+.mentor[open] .id { font-size: 1.15rem; }
 .mentor[open] .field { display: none; }
-.mentor[open] :is(.more, a) { color: var(--navy); }
-.mentor[open] .more::before { background: var(--red); }
-.mentor[open] a { text-decoration-color: var(--red); }
-.mentor[open] :focus-visible { outline-color: var(--navy); }
-.mentor[open]:has(> summary:focus-visible) { outline-color: var(--navy); }
 .mentor[open] .x { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; }
 .mentor .x svg { width: 22px; height: 22px; fill: none; stroke: var(--navy); stroke-width: 2; }
 .mentor .x:hover { background: rgba(19, 37, 79, 0.08); }
@@ -174,17 +232,16 @@
 .mentor .intro { font: 400 1.2rem/1.6 var(--font-serif); margin-bottom: 16px; max-width: 36em; }
 .mentor dl { margin-top: 24px; }
 .mentor dl > div + div { margin-top: 12px; }
-.mentor dt { color: var(--muted); font-size: 0.95rem; }
+.mentor dt { color: var(--pencil); font-size: 0.95rem; }
 .mentor dd { overflow-wrap: anywhere; }
 .mentor .subjects > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 16px; }
 .mentor .subjects dt { font-size: inherit; }
 .mentor .side { margin-top: 0; padding-left: 28px; border-left: 1px solid var(--line); }
-.mentor .side dd { color: var(--navy); font-weight: 600; }
+.mentor .side dd { color: var(--navy); font-weight: 700; }
 .mentor .next { grid-column: 1 / -1; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); }
 
 /* Rows below the fold arrive once: the crop opens and the photo settles. Names never move. */
-.group.wait::before { transform: scaleX(0); }
-.group.wait > h2 { opacity: 0; }
+.tag.wait { opacity: 0; }
 .mentor.wait .frame { clip-path: inset(5% 6%); }
 .mentor.wait .photo { transform: scale(1.025); }
 /* Coming back from a profile marks where the student left off. */
@@ -195,44 +252,54 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .group::before { transition: transform var(--reveal) var(--ease); }
-  .group > h2 { transition: opacity var(--reveal) var(--ease); }
+  .tag { transition: opacity var(--reveal) var(--ease); }
   .mentor .frame { transition: clip-path var(--reveal) var(--ease); }
   .mentor .photo { transition: transform var(--reveal) var(--ease); }
+  .mentor { transition: rotate 320ms var(--ease); }
   .pile .print { transition: transform 380ms var(--ease); }
   /* Opened from a print, the profile turns over once around its left edge. */
   .mentor.turned { animation: turn 640ms var(--ease); }
 }
+/* A postcard straightens on its tack under the pointer. */
+@media (hover: hover) { .mentor:not([open]):hover { rotate: 0deg; } }
 @keyframes turn { from { transform: perspective(1800px) rotateY(-80deg); opacity: 0.4; } }
 
-.directory .none { margin: 48px 0; font-size: 1.15rem; }
+.directory :is(.none, .note) { position: relative; max-width: 70ch; padding: 26px 26px 20px; background: var(--paper); color: #1d2027; box-shadow: var(--lift); }
+.directory .none { margin: 56px 0; font-size: 1.15rem; rotate: -0.6deg; }
 .directory .none p { margin-bottom: 10px; }
 .directory .none .linkish { margin-right: 20px; }
-.directory .note { margin-top: 96px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); max-width: 70ch; }
+.directory .note { margin-top: 96px; rotate: 0.6deg; color: var(--pencil); }
+.directory .note a { color: var(--navy); }
 
 @media (min-width: 900px) {
-  .directory .roster { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+  .directory .roster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 56px; }
   .directory { --photo: 130px; }
 }
 @media (min-width: 1280px) {
-  .directory { --photo: 170px; }
+  .directory { --photo: 150px; }
 }
 @media (max-width: 640px) {
-  .directory { --photo: 96px; font-size: 16px; }
-  .directory .mast { padding-top: 40px; }
+  .directory { --photo: 92px; font-size: 16px; }
+  .directory .mast { margin-top: 48px; padding: 30px 18px 0; rotate: -0.4deg; background-position: 0 80px, 0 81px, 0 0; background-size: 100% 1.5px, 100% calc(100% - 81px), auto; }
   .directory .mast > h2 { font-size: 1.8rem; }
-  .directory .find { grid-template-columns: minmax(0, 1fr); }
+  .directory .find { grid-template-columns: minmax(0, 1fr); margin-top: 30px; }
   .views { gap: 24px; }
+  .world { margin-top: 40px; }
+  .sky { border-width: 8px; }
   .pile { width: min(72%, 16rem); }
-  .mentor { padding: 22px 0 26px; }
-  .mentor .frame { margin-right: 16px; }
+  .tag { padding: 26px 18px 14px; }
+  .tag h2 { font-size: 1.45rem; }
+  .directory .roster { gap: 32px; margin-top: 32px; }
+  .roster > .mentor { rotate: calc(var(--tilt) * 0.5); }
+  .mentor { padding: 24px 16px 20px; }
+  .mentor .frame { margin-right: 14px; }
   .mentor .frame + .text { margin-left: 0; }
-  .mentor .who { font-size: 1.35rem; }
+  .mentor .who { font-size: 1.3rem; }
   .mentor .id, .mentor .field { font-size: 0.95rem; }
   .mentor .words, .mentor .why { clear: left; font-size: 1.05rem; padding-top: 4px; }
   .mentor .more { clear: left; }
-  .mentor[open] { --photo: 84px; margin: 8px -6px; padding: 22px 18px 26px; }
-  .mentor[open] .frame + .text { margin-left: 0; }
+  .mentor[open] { --photo: 84px; padding: 32px 18px 26px; }
+  .mentor[open] .frame + .text { display: flow-root; margin-left: 0; }
   .mentor[open] .who { font-size: 1.7rem; }
   .mentor[open] .id { font-size: 1.05rem; }
   .mentor .profile { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
@@ -240,3 +307,5 @@
   .mentor .subjects > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .mentor .side { margin-top: 24px; padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--line); }
 }
+/* An open profile lies straight, whatever its place in the list. */
+.directory .roster > .mentor[open] { rotate: none; }
