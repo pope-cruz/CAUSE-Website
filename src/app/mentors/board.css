@@ -173,3 +173,8 @@
   .go { margin-top: 10px; }
   .seek, .roam { padding-block: 7px; }
 }
+
+@media (width < 361px) and (height < 680px) {
+  .board .stage { --w: min(56vw, (var(--h) - 340px) * 0.72); }
+  .placard .lede { display: none; }
+}
