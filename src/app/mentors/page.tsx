@@ -15,13 +15,7 @@ const PROGRAM_EMAIL = "causeph@gmail.com";
 // The mentor at the top of the page; scripts/build_directory_site.py exports a larger portrait for them.
 const LEAD = "alyza-mari-mendoza";
 // Campuses the scrolling tour stops at; each needs a wide photo in campuses.json.
-const TOUR = [
-  "Harvard University",
-  "University of Pennsylvania",
-  "University of the Philippines Diliman",
-  "New York University Abu Dhabi",
-  "Dartmouth College",
-];
+const TOUR = ["Harvard University", "University of the Philippines Diliman", "New York University Abu Dhabi"];
 
 type Mentor = (typeof mentors)[number];
 type Campus = (typeof campuses)[number];
@@ -256,6 +250,9 @@ export default function MentorsPage() {
             <button type="button" className="linkish" id="clear" hidden>
               Clear filters
             </button>
+            <a className="linkish" id="skip" href="#list">
+              Skip to the list
+            </a>
           </p>
           <p className="best" id="best" aria-live="polite" hidden>
             Best match:{" "}
@@ -342,8 +339,8 @@ export default function MentorsPage() {
 
       <Tour />
 
-      {sections.map((s) => (
-        <section key={s.heading} className="group">
+      {sections.map((s, i) => (
+        <section key={s.heading} className="group" id={i ? undefined : "list"}>
           <h2>
             {s.heading}
             <span>{s.people.length}</span>

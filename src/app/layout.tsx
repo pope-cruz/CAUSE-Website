@@ -8,8 +8,10 @@ import "./globals.css";
 const sofia = Sofia_Sans({ variable: "--font-sofia", subsets: ["latin"] });
 const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"] });
 
-// Set SITE_URL at build time once the production domain is confirmed.
-const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+// Link previews need an address that resolves. On Vercel this is the production domain (a custom one once attached).
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : (process.env.SITE_URL ?? "http://localhost:3000");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

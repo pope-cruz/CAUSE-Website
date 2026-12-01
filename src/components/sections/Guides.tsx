@@ -1,5 +1,12 @@
+import { statSync } from "node:fs";
+import { join } from "node:path";
 import { guides } from "@/content/site";
 import { Section } from "../Section";
+
+function size(file: string) {
+  const kb = statSync(join(process.cwd(), "public/guides", file)).size / 1024;
+  return kb < 1000 ? `${Math.round(kb)} KB` : `${(kb / 1024).toFixed(1)} MB`;
+}
 
 export function Guides() {
   return (
@@ -17,7 +24,7 @@ export function Guides() {
             </p>
             <p className="mt-2 max-w-[34em] text-pretty">{g.summary}</p>
             <a href={`/guides/${g.file}`} className="more mt-3">
-              Download PDF
+              Download PDF ({size(g.file)})
             </a>
           </li>
         ))}

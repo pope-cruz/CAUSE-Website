@@ -118,26 +118,9 @@
   .campus { margin-top: 16px; }
 }
 
-/* A campus photograph behind the opening, under the header too. It follows the campus the globe settles on. */
-html:has(.directory) { overflow-x: clip; }
+/* The campus photograph behind the opening (globals.css) follows the campus the globe settles on. */
 .directory .mast { position: relative; }
-.backdrop { position: absolute; z-index: -1; top: -160px; bottom: -48px; left: 50%; width: 100vw; margin-left: -50vw; overflow: hidden; }
-.backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; opacity: 0; }
-.backdrop img.in { opacity: 1; }
-.backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to bottom, rgba(23, 26, 32, 0.5), rgba(23, 26, 32, 0.25) 35%, rgba(23, 26, 32, 0.7) 75%, var(--color-canvas)),
-    linear-gradient(to right, rgba(23, 26, 32, 0.9), rgba(23, 26, 32, 0.78) 40%, rgba(23, 26, 32, 0.35) 80%);
-}
-@media (max-width: 640px) {
-  .backdrop::after { background: linear-gradient(to bottom, rgba(23, 26, 32, 0.74), rgba(23, 26, 32, 0.82) 55%, var(--color-canvas)); }
-}
 .directory .mast > .credit { order: 1; grid-column: 1 / -1; justify-self: end; }
-.directory .credit { font: italic 400 0.85rem/1.4 var(--font-serif); color: rgba(243, 239, 231, 0.75); }
-.directory .credit a { color: inherit; }
 .lead .where { font: italic 400 1.05rem/1.4 var(--font-serif); }
 /* The globe's square crop fades out instead of ending in a hard edge over the photo. */
 .sky {
@@ -189,7 +172,6 @@ html:has(.directory) { overflow-x: clip; }
   .face .meta { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .backdrop img { transition: opacity 900ms var(--ease); }
   .tour .pin > img { transition: opacity 900ms var(--ease), scale 6s linear; scale: 1.06; }
   .tour .pin > img.on { scale: 1; }
   .stop { transition: opacity 500ms var(--ease); }

@@ -31,7 +31,7 @@ export function SiteHeader() {
   ));
 
   return (
-    <header className="page">
+    <header className="page relative z-20">
       <div className="flex items-center justify-between gap-6 border-b border-line py-5">
         <Link href="/" className="shrink-0">
           <Wordmark className="h-8 w-auto" />
@@ -50,7 +50,7 @@ export function SiteHeader() {
           {open ? "Close" : "Menu"}
         </button>
       </div>
-      <nav id={menuId} aria-label="Primary" hidden={!open} className="border-b border-line md:hidden">
+      <nav id={menuId} aria-label="Primary" hidden={!open} className="absolute inset-x-0 top-full border-b border-line bg-canvas px-4 min-[641px]:px-10 md:hidden">
         <ul className="py-2 text-lg">{links}</ul>
       </nav>
     </header>

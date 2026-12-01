@@ -47,8 +47,10 @@ Upload the contents of `out/` to any static host.
 - **GitHub Pages:** publish `out/`. If the site is served from a sub-path
   (e.g. `/CAUSE-Website`), add `basePath` to `next.config.ts` first.
 
-Set `SITE_URL` (e.g. `SITE_URL=https://example.org npm run build`) so social
-previews use absolute URLs on the production domain. It defaults to
+Social previews need absolute URLs on a domain that resolves. On Vercel the
+site uses the project's production domain (`VERCEL_PROJECT_PRODUCTION_URL`),
+which becomes the custom domain once one is attached. Elsewhere, set `SITE_URL`
+(e.g. `SITE_URL=https://example.org npm run build`); it defaults to
 `http://localhost:3000`.
 
 ## Editing content
@@ -106,8 +108,12 @@ the most matching mentors), and campuses without a match fade.
 
 A campus photograph sits behind the opening and changes to whichever campus the
 globe lands on, with its credit underneath. Below the opening, a pinned tour
-walks through five campuses (`TOUR` in `page.tsx`) with their mentors; it hides
-while a search or university filter is active. Backdrops use the 1600px
+walks through three campuses (`TOUR` in `page.tsx`) with their mentors, and a
+"Skip to the list" link beside the count jumps past it; both hide while a search
+or university filter is active. The home page hero has the same backdrop: it
+opens on the campus of the first mentor shown and fades to another mentor's
+campus when a visitor points at or tabs to them (`CampusBackdrop.tsx`), loading
+each photo only then. Backdrops use the 1600px
 `public/campuses/<id>-wide.jpg` files, made by `fetch_campuses.py --wide` for
 photos whose original is at least 1600px wide (`photo.wide` in
 `campuses.json`).
@@ -216,7 +222,9 @@ Before launch, the CAUSE team should confirm:
    currently run.
 7. **Founders.** Names only, shown with initials. Add photos or bios only with
    each founder's permission.
-8. **Production domain.** Needed for `SITE_URL`.
+8. **Production domain.** The Vercel project sets `SITE_URL` to
+   causephilippines.org, which does not resolve yet. The build now ignores it on
+   Vercel; remove it there, or attach the domain to the project.
 
 ## Assets needed
 

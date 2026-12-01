@@ -136,6 +136,7 @@ export function Directory() {
 
     // The campus tour shows the stop whose step crosses the middle of the screen.
     const tour = document.querySelector<HTMLElement>(".tour")!;
+    const skip = document.getElementById("skip")!;
     const stops = [...tour.querySelectorAll<HTMLElement>(".stop")];
     const shots = [...tour.querySelectorAll<HTMLElement>(".pin > img")];
     const steps = [...tour.querySelectorAll<HTMLElement>(".steps > div")];
@@ -250,6 +251,7 @@ export function Directory() {
       for (const p of people) if (!p.el.hidden && p.el.dataset.school) bySchool.set(p.el.dataset.school, (bySchool.get(p.el.dataset.school) ?? 0) + 1);
       const searching = !!(s || text);
       tour.hidden = searching;
+      skip.hidden = searching;
       for (const b of places) {
         const n = bySchool.get(b.dataset.school!) ?? 0;
         b.querySelector(".n")!.textContent = String(n);
