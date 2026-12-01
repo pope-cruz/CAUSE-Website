@@ -216,11 +216,17 @@ export default function MentorsPage() {
     <div className="directory page">
       <header className="mast">
         <div className="backdrop" data-id={home.id} aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="in" src={`/campuses/${home.id}-wide.jpg`} alt="" decoding="async" />
+          {home.photo?.wide ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="in" src={`/campuses/${home.id}-wide.jpg`} alt="" decoding="async" />
+          ) : null}
         </div>
         <p className="credit" id="credit">
-          {home.school}. <Credit c={home} />
+          {home.photo?.wide ? (
+            <>
+              {home.school}. <Credit c={home} />
+            </>
+          ) : null}
         </p>
         <div className="intro">
           <h1>Mentor Directory</h1>
