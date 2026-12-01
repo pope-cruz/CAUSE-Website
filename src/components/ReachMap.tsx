@@ -44,7 +44,7 @@ export function ReachMap() {
       </DrawIn>
       <figcaption className="mt-6 grid gap-x-24 gap-y-4 text-muted lg:grid-cols-2">
         <p className="max-w-[34em] text-pretty">
-          Where this year&apos;s {mentors.length} mentors study: {abroad} universities abroad and{" "}
+          Where this year&apos;s mentors study: {abroad} universities abroad and{" "}
           {places.length - abroad} in the Philippines, each line drawn from home. Larger dots have more mentors.
         </p>
         <p>
