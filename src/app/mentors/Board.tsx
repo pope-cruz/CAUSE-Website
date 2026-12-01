@@ -1,0 +1,121 @@
+import { geoGraticule10, geoNaturalEarth1, geoPath } from "d3-geo";
+import campuses from "@/content/campuses.json";
+import mentors from "@/content/mentors.json";
+import { land } from "./earth";
+import { Print } from "./Print";
+import { Sequence } from "./Sequence";
+
+// The prints in the box, front first; scripts/build_directory_site.py exports a -large portrait for each.
+const PRINTS = ["euclid-soringa", "davis-nicholo-magpantay", "john-reymond-logan"];
+
+// A Pacific map from the Philippines to California, drawn once at build time.
+const [W, H] = [600, 400];
+const projection = geoNaturalEarth1()
+  .rotate([-170, 0])
+  .fitExtent([[0, 0], [W, H]], { type: "MultiPoint", coordinates: [[88, -8], [-112, -8], [88, 50], [-112, 50]] })
+  .clipExtent([[0, 0], [W, H]]);
+const path = geoPath(projection).digits(1);
+
+const Chevron = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
+export function Board({ universities }: { universities: number }) {
+  const prints = PRINTS.map((id) => mentors.find((m) => m.id === id)!);
+  const places = [...new Set(prints.map((m) => m.school))].map((school) => {
+    const c = campuses.find((x) => x.school === school)!;
+    const [x, y] = projection([c.lon, c.lat])!;
+    return { ...c, x: (x / W) * 100, y: (y / H) * 100 };
+  });
+  const campus = (school: string) => places.find((p) => p.school === school)!.id;
+  return (
+    <section className="board" aria-labelledby="board-h" style={{ "--n": prints.length } as React.CSSProperties}>
+      <div className="stage">
+        <div className="corner">
+          <div className="placard">
+            <p className="org">CAUSE Philippines</p>
+            <h1 id="board-h">Mentor directory</h1>
+            <p className="lede">
+              Filipino students and graduates at {universities} universities, mentoring this year&rsquo;s CAUSE applicants.
+              <span className="year"> Academic Year 2026-2027.</span>
+            </p>
+          </div>
+          <p className="go">
+            <a className="seek" href="#find">
+              Find a mentor
+            </a>
+            <button type="button" className="roam" data-campus={campus(prints[0].school)}>
+              Explore campuses
+            </button>
+          </p>
+        </div>
+
+        {places.map((p) =>
+          p.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={p.id} className="snap" data-school={p.school} src={`/campuses/${p.id}.jpg`} alt="" loading="lazy" decoding="async" />
+          ) : null,
+        )}
+        <div className="map">
+          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+            <path className="grid" d={path(geoGraticule10()) ?? ""} />
+            <path className="land" d={path(land) ?? ""} />
+          </svg>
+          {places.map((p) => (
+            <span key={p.id} className="pin" data-school={p.school} data-side={p.x > 60 ? "left" : undefined} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+              <i className="mark" />
+              <i className="head" />
+              <button type="button" className="tag" data-campus={p.id}>
+                {p.school}
+              </button>
+            </span>
+          ))}
+        </div>
+        <i className="brass" />
+
+        <i className="wall back" />
+        <i className="wall inside" />
+        {prints.map((m, i) => (
+          <Print key={m.id} m={m} large lead={!i} data-school={m.school} data-campus={campus(m.school)} inert={i > 0} />
+        ))}
+        <i className="wall side" />
+        <i className="wall front" />
+        {places.map((p) => (
+          <button key={p.id} type="button" className="label" data-school={p.school} data-campus={p.id}>
+            <i />
+            {p.school}
+          </button>
+        ))}
+        <svg className="thread" aria-hidden="true">
+          <path pathLength="1" />
+        </svg>
+
+        <div className="ledge">
+          <p className="turn">
+            <button type="button" aria-label="Previous mentor" disabled>
+              <Chevron d="M15 5l-7 7 7 7" />
+            </button>
+            <span className="count" aria-live="polite">
+              1 of {prints.length}
+            </span>
+            <button type="button" aria-label="Next mentor">
+              <Chevron d="M9 5l7 7-7 7" />
+            </button>
+          </p>
+          <p className="credit">
+            {places.map((p) =>
+              p.photo ? (
+                <span key={p.id} data-school={p.school}>
+                  {p.school}. Photo: <a href={p.photo.url}>{p.photo.artist}</a>, {p.photo.license}
+                </span>
+              ) : null,
+            )}
+          </p>
+        </div>
+      </div>
+      <Sequence />
+    </section>
+  );
+}

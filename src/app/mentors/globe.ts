@@ -10,6 +10,7 @@ type Mark = { x: number; y: number; pins: Pin[] };
 
 const INK = "#f3efe7";
 const SKY = "#6dcff6";
+const CHOSEN = "#f2554a"; // the selected campus, as in the stack and the index
 const CANVAS = "#171a20";
 const MERGE = 18; // pins closer than this many pixels draw as one cluster
 // Zoom levels as the globe's radius on screen, so a phone and a desktop frame a campus alike.
@@ -103,7 +104,7 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
     if (pin && geoDistance(HOME, pin.at) > 0.05) {
       ctx.beginPath();
       path({ type: "LineString", coordinates: [HOME, geoInterpolate(HOME, pin.at)(reach)] });
-      ctx.strokeStyle = "rgba(109, 207, 246, 0.75)";
+      ctx.strokeStyle = "rgba(242, 85, 74, 0.8)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
@@ -174,12 +175,12 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
     if (chosen) {
       ctx.beginPath();
       ctx.arc(chosen.x, chosen.y, 9, 0, 2 * Math.PI);
-      ctx.strokeStyle = SKY;
+      ctx.strokeStyle = CHOSEN;
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(chosen.x, chosen.y, 4.5, 0, 2 * Math.PI);
-      ctx.fillStyle = SKY;
+      ctx.fillStyle = CHOSEN;
       ctx.fill();
       labels.unshift([chosen.pins[0].name, chosen.x + 4, chosen.y, true]);
       shown.push(chosen);
@@ -197,7 +198,7 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
       const width = ctx.measureText(text).width;
       const left = x + 12 + width > w - 4;
       const box = left ? [x - 12 - width, y - 9, x - 8, y + 9] : [x + 8, y - 9, x + 12 + width, y + 9];
-      if (taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      if (!strong && taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
       taken.push(box);
       ctx.textAlign = left ? "right" : "left";
       const at = left ? x - 10 : x + 10;

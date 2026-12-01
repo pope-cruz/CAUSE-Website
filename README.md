@@ -99,27 +99,37 @@ the CAUSE team's export script, which reads the mentor tracker and
 applications; those spreadsheets hold private data and stay out of this
 repository.
 
-### Campuses and the globe
+### The corkboard
 
-The top of `/mentors` shows a lead mentor in front of a globe facing the
-Philippines. The lead is set by `LEAD` in `src/app/mentors/page.tsx` and uses a
-larger portrait, `public/mentors/<id>-large.jpg` (960 by 1200). "Show ... on the
-globe" and "Browse universities on the globe" open the globe: it turns to the
-campus and a panel lists the mentors there under a campus photograph. Every
-university is also in the list below the globe, which keeps working when the
-globe cannot be drawn. A search also drives the globe: once typing pauses it turns to
-the most likely campus (a university the search names, otherwise the one with
-the most matching mentors), and campuses without a match fade.
+`/mentors` opens on a corkboard. Three mentors' prints sit in a box (`PRINTS`
+in `src/app/mentors/Board.tsx`, front first), and scrolling past the board puts
+the front print away and brings the next one up; scrolling back undoes it, and
+the arrows on the ledge do the same. A red thread runs from the front print's
+pin to its university on a folded map of the Pacific, and clicking the campus
+name opens the campus map at that university. On phones the map gives way to a
+small campus label beside the print. Board prints use the larger portraits in
+`public/mentors/<id>-large.jpg` (760 by 950), which the CAUSE team's export
+script makes for each id in its `LARGE` list; a print on the board needs one.
+A snapshot of the front mentor's campus, credited on the ledge, shows on wide
+screens.
 
-A campus photograph sits behind the opening and changes to whichever campus the
-globe lands on, with its credit underneath. Below the opening, a pinned tour
-walks through three campuses (`TOUR` in `page.tsx`) with their mentors, and a
-"Skip to the list" link beside the count jumps past it; both hide while a search
-or university filter is active. The home page hero has the same kind of
-backdrop, showing the lead mentor's campus. Backdrops use the 1600px
-`public/campuses/<id>-wide.jpg` files, made by `fetch_campuses.py --wide` for
-photos whose original is at least 1600px wide (`photo.wide` in
-`campuses.json`).
+### The mentor list and the campus map
+
+Below the board, "Find a mentor" searches names, fields, and mentoring areas,
+with an optional university filter. "Mentor list" and "Campus map" are two
+views of the same results, and the search carries across both. The campus map
+is a globe beside an index of every university; choosing a campus on either
+turns the globe to it and shows that campus's mentors as a small stack of the
+same prints, which the arrows or a click on a print behind it leafs through.
+The first time the map opens it turns to the mentor in front on the board, or
+to the campus a search most likely means (a university the search names,
+otherwise the one with the most matching mentors). The index keeps working
+when the globe cannot be drawn.
+
+"Meet" on any print, or a mentor in the list, opens that mentor's profile: the
+back of the print, with the introduction and subjects on one side and
+university, class, mentor type, other admissions, and contact on the other.
+Back or the close button returns to the same print or place in the list.
 
 Campus data is in [`src/content/campuses.json`](src/content/campuses.json),
 one record per university named in `mentors.json`:
@@ -138,9 +148,8 @@ wherever it appears. The CAUSE team's fetch script refreshes the file; check a
 new school's coordinates and photo by hand before publishing.
 
 The address bar keeps `q`, `school`, and `campus` in step with the search, the
-university filter, and the open campus; `#<id>` opens a profile and Back or its close button
-shuts it. An open profile shows the mentor's campus photograph behind its
-heading, credited at the end of the profile. Land outlines come from `world-atlas` (Natural Earth, public domain): the
+university filter, and the chosen campus; `#<id>` opens a profile and Back or
+its close button shuts it. Land outlines come from `world-atlas` (Natural Earth, public domain): the
 coarse outline is drawn into the page at build time, and the detailed one loads
 only when the globe is zoomed in.
 

@@ -60,14 +60,26 @@ const tag = (el: Element | null | undefined, name: string) => {
   if (el) (el as HTMLElement).style.viewTransitionName = name;
 };
 
-/** Search, the campus globe, and the shared-element profile view for the static roster. */
+// A campus stack: the print in front sits square, the ones behind fan up and to the right.
+const rear = (j: number) => {
+  const d = Math.min(j, 3);
+  return j ? `translate(${d * 7}px, ${d * -9}px) rotate(${d * 2.4}deg)` : "none";
+};
+
+/**
+ * Search, the two views of the same directory (the mentor list and the campus map),
+ * the campus stacks of prints, and opening a mentor's profile from anywhere on the page.
+ */
 export function Directory() {
   useEffect(() => {
     const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const directory = document.querySelector<HTMLElement>(".directory")!;
     const q = $("q") as HTMLInputElement;
     const pick = $("school") as HTMLInputElement;
+    const where = $("where") as HTMLInputElement;
     const schools = [...document.querySelectorAll<HTMLOptionElement>("#schools option")].map((o) => o.value);
     const sections = [...document.querySelectorAll<HTMLElement>(".directory .group")];
+    const views = [...document.querySelectorAll<HTMLButtonElement>(".views button")];
     const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     const off = new AbortController();
     const listen = <E extends Event>(target: EventTarget, type: string, fn: (e: E) => void) =>
@@ -85,12 +97,12 @@ export function Directory() {
     });
     const byId = new Map(people.map((p) => [p.el.id, p.el]));
 
-    // The globe. Its canvas module loads on idle or on first use; the panel and list work without it.
+    // The campus map. The globe's canvas module loads on idle or on first use; the stacks and the list work without it.
     const world = document.querySelector<HTMLElement>(".world")!;
     const stage = world.querySelector<HTMLElement>(".stage")!;
     const sky = stage.querySelector<HTMLElement>(".sky")!;
     const canvas = sky.querySelector("canvas")!;
-    const panel = world.querySelector<HTMLElement>(".panel")!;
+    const panel = world.querySelector<HTMLElement>(".stacks")!;
     const panels = [...world.querySelectorAll<HTMLElement>(".campus")];
     const places = [...world.querySelectorAll<HTMLButtonElement>(".atlas [data-campus]")];
     const pins: Pin[] = places.map((b) => ({
@@ -98,9 +110,8 @@ export function Directory() {
       name: b.dataset.school!,
       at: b.dataset.at!.split(",").map(Number) as [number, number],
     }));
-    let campus: string | null = null; // null: globe closed; "": open with nothing chosen
-    let auto = false; // the search opened the globe, so clearing the search closes it
-    let starter: HTMLElement | null = null;
+    let campus: string | null = null; // null: the mentor list; "": the campus map with nothing chosen
+    let focused = false;
     let globe: Globe | undefined;
     let loading: Promise<Globe> | undefined;
     // A campus is named by its own words and its mentors' extra search terms, such as nyu or penn.
@@ -112,47 +123,6 @@ export function Directory() {
     let follow = 0;
     let turn = 0;
 
-    // The photo behind the opening changes to the campus the globe lands on, with its credit.
-    const backdrop = document.querySelector<HTMLElement>(".backdrop")!;
-    const home = backdrop.dataset.id!;
-    function scene(id: string) {
-      const cap = panels.find((el) => el.dataset.id === id)?.querySelector(".shot figcaption");
-      if (backdrop.dataset.id === id || !cap || !places.some((b) => b.dataset.campus === id && "wide" in b.dataset)) return;
-      backdrop.dataset.id = id;
-      const img = new Image();
-      img.alt = "";
-      img.src = `/campuses/${id}-wide.jpg`;
-      img.decode().then(() => {
-        if (backdrop.dataset.id !== id) return;
-        const old = [...backdrop.querySelectorAll("img")];
-        old.forEach((o) => o.classList.remove("in"));
-        setTimeout(() => old.forEach((o) => o.remove()), motion.matches ? 900 : 0);
-        backdrop.append(img);
-        img.getBoundingClientRect();
-        img.classList.add("in");
-        $("credit").replaceChildren(`${places.find((b) => b.dataset.campus === id)!.dataset.school}. `, ...[...cap.childNodes].map((n) => n.cloneNode(true)));
-      }, () => {});
-    }
-
-    // The campus tour shows the stop whose step crosses the middle of the screen.
-    const tour = document.querySelector<HTMLElement>(".tour")!;
-    const skip = document.getElementById("skip")!;
-    const stops = [...tour.querySelectorAll<HTMLElement>(".stop")];
-    const shots = [...tour.querySelectorAll<HTMLElement>(".pin > img")];
-    const steps = [...tour.querySelectorAll<HTMLElement>(".steps > div")];
-    const show = (i: number) => [stops, shots].forEach((list) => list.forEach((el, j) => el.classList.toggle("on", i === j)));
-    const stepper = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && show(steps.indexOf(e.target as HTMLElement))), {
-      rootMargin: "-50% 0px",
-    });
-    steps.forEach((el) => stepper.observe(el));
-    stops.forEach((el, i) =>
-      listen(el, "focusin", () => {
-        if (el.classList.contains("on")) return;
-        show(i);
-        steps[i].scrollIntoView({ block: "center" });
-      }),
-    );
-
     const load = () =>
       (loading ??= import("./globe").then(({ mountGlobe }) => {
         if (off.signal.aborted) throw new Error("unmounted");
@@ -163,16 +133,90 @@ export function Directory() {
         return globe;
       }));
 
+    // Stacks of prints, one per campus. Only the front print takes focus; a print behind can be clicked forward.
+    const fronts = new Map<HTMLElement, number>();
+    const stack = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>(".pile .print")].filter((p) => !p.hidden);
+    function arrange(el: HTMLElement) {
+      const live = stack(el);
+      const f = Math.min(fronts.get(el) ?? 0, Math.max(0, live.length - 1));
+      fronts.set(el, f);
+      live.forEach((p, i) => {
+        const j = (i - f + live.length) % live.length;
+        p.style.transform = j ? rear(j) : "";
+        p.style.zIndex = String(20 - j);
+        p.toggleAttribute("aria-hidden", j > 0);
+        p.querySelector<HTMLElement>(".meet")!.tabIndex = j ? -1 : 0;
+      });
+      el.querySelector<HTMLElement>(".turn")!.hidden = live.length < 2;
+      el.querySelector(".count")!.textContent = `${f + 1} of ${live.length}`;
+    }
+    /** Bring print i to the front. Going forward, the old front slides out left and tucks in behind; otherwise print i slides out and lands on top. */
+    function bring(el: HTMLElement, i: number, forward = false) {
+      const live = stack(el);
+      const f = fronts.get(el) ?? 0;
+      if (live.length < 2 || i === f) return;
+      live.forEach((p) => p.getAnimations().forEach((a) => a.finish()));
+      const mover = forward ? live[f] : live[i];
+      const [before, from] = [mover.style.transform || "none", forward ? "30" : mover.style.zIndex];
+      fronts.set(el, i);
+      arrange(el);
+      if (!motion.matches) return;
+      const [after, to] = [mover.style.transform || "none", forward ? mover.style.zIndex : "30"];
+      // Clear of the stack at the turning point, the print changes layers.
+      const out = forward ? "translate(-62%, 4%) rotate(-7deg)" : "translate(55%, -6%) rotate(5deg)";
+      mover.animate(
+        [
+          { transform: before, zIndex: from },
+          { transform: out, zIndex: from, offset: 0.45 },
+          { transform: out, zIndex: to, offset: 0.5 },
+          { transform: after, zIndex: to },
+        ],
+        { duration: 620, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)" },
+      );
+    }
+    function step(el: HTMLElement, by: number) {
+      const n = stack(el).length;
+      if (n < 2) return;
+      bring(el, ((fronts.get(el) ?? 0) + by + n) % n, by > 0);
+    }
+    /** A campus's prints come forward once its pin is reached, back to front. */
+    function deal(el: HTMLElement) {
+      arrange(el);
+      if (!motion.matches) return;
+      const live = stack(el);
+      const f = fronts.get(el) ?? 0;
+      live.forEach((p, i) => {
+        const j = (i - f + live.length) % live.length;
+        p.animate(
+          [{ transform: "translate(40%, 10%) rotate(8deg)", opacity: 0 }, { transform: rear(j), opacity: 1 }],
+          { duration: 520, delay: (live.length - 1 - j) * 70, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "backwards" },
+        );
+      });
+    }
+    panels.forEach((el) => {
+      if (!el.dataset.id) return;
+      arrange(el);
+      const [back, ahead] = el.querySelectorAll<HTMLButtonElement>(".turn button");
+      listen(back, "click", () => step(el, -1));
+      listen(ahead, "click", () => step(el, 1));
+    });
+
+    function show() {
+      directory.dataset.view = campus === null ? "list" : "campuses";
+      world.classList.toggle("exploring", campus !== null);
+      views.forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.view === "list") === (campus === null))));
+    }
+
     /** quiet: the search moved the globe, so the page stays put and focus stays in the search. */
     function explore(id: string, animate = true, quiet = false) {
       const mine = ++turn;
+      // Opened with nothing chosen, the map turns to the search's likeliest campus, or the first time, to the mentor in front on the corkboard.
+      if (!id) id = guess?.id ?? (focused ? "" : (document.querySelector<HTMLElement>(".board .print:not([inert])")?.dataset.campus ?? ""));
+      focused = true;
       if (!panels.some((el) => el.dataset.id === id)) id = "";
-      if (quiet && campus === null) starter = null;
-      auto = quiet && (campus === null || auto);
       campus = id;
-      panel.setAttribute("aria-live", auto ? "off" : "polite");
-      world.classList.add("exploring");
-      world.classList.toggle("auto", auto);
+      show();
+      panel.setAttribute("aria-live", quiet ? "off" : "polite");
       for (const el of panels) {
         el.hidden = el.dataset.id !== id;
         el.classList.remove("ready");
@@ -180,31 +224,32 @@ export function Directory() {
       places.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.campus === id)));
       sync();
       const shown = panels.find((el) => !el.hidden)!;
-      // Wait for the campus photo only when it is on show; a lazy image that is not displayed never loads.
-      const img = shown.querySelector<HTMLImageElement>(".shot img");
-      const photo = img?.offsetParent ? img.decode().catch(() => {}) : undefined;
+      const img = shown.querySelector<HTMLImageElement>(".pile img");
+      const photo = Promise.race([img?.decode().catch(() => {}), new Promise((r) => setTimeout(r, 900))]);
       const moved = load()
         .then((g) => g.select(id || null, animate))
         .catch(() => true);
       Promise.all([photo, moved]).then(([, done]) => {
-        if (mine !== turn) return;
-        if (done) shown.classList.add("ready");
-        if (id) scene(id);
+        if (mine !== turn || !done) return;
+        shown.classList.add("ready");
+        if (id) deal(shown);
       });
-      const top = stage.getBoundingClientRect().top;
-      if (!quiet && (top < 0 || top > innerHeight * 0.6)) stage.scrollIntoView({ behavior: motion.matches ? "smooth" : "auto" });
+      if (quiet) return;
+      // Side by side, the whole map comes into view under the switch back to the list; stacked on a phone, the campus's prints do.
+      const wide = matchMedia("(min-width: 780px)").matches;
+      const box = (wide ? views[0].parentElement! : panel).getBoundingClientRect();
+      if (box.top < 0 || box.top > innerHeight * (wide ? 0.4 : 0.75)) {
+        scrollTo({ top: scrollY + box.top - (wide ? 16 : innerHeight * 0.3), behavior: motion.matches ? "smooth" : "auto" });
+      }
     }
     function leave() {
       ++turn;
       campus = null;
-      auto = false;
-      world.classList.remove("exploring", "auto");
+      show();
       panels.forEach((el) => (el.hidden = true));
       places.forEach((b) => b.setAttribute("aria-pressed", "false"));
       sync();
-      globe?.select(null);
-      scene(home);
-      starter?.focus({ preventScroll: true });
+      globe?.select(null, false);
     }
 
     function sync() {
@@ -212,7 +257,7 @@ export function Directory() {
       const s = pick.value.trim();
       if (s) params.set("school", schools.find((x) => x.toLowerCase() === s.toLowerCase()) || s);
       if (q.value.trim()) params.set("q", q.value.trim());
-      if (campus !== null && !auto) params.set("campus", campus);
+      if (campus) params.set("campus", campus);
       const query = params.toString();
       history.replaceState(history.state, "", (query ? "?" + query : location.pathname) + location.hash);
     }
@@ -236,22 +281,20 @@ export function Directory() {
         shown += n;
       });
       const exact = schools.find((x) => x.toLowerCase() === s);
-      const where = s ? ` at ${exact || "“" + pick.value.trim() + "”"}` : "";
+      const at = s ? ` at ${exact || "“" + pick.value.trim() + "”"}` : "";
       const what = text ? ` matching “${text}”` : "";
       $("count").textContent =
-        s || text ? `${shown} of ${people.length} mentors${where}${what}` : `${people.length} mentors at ${schools.length} universities`;
+        s || text ? `${shown} of ${people.length} mentors${at}${what}` : `${people.length} mentors at ${schools.length} universities`;
       $("clear").hidden = !(s || text);
       $("none").hidden = shown > 0;
-      $("none-text").textContent = `No mentors${where}${what}.`;
+      $("none-text").textContent = `No mentors${at}${what}.`;
       $("all-schools").hidden = !s;
       $("clear-q").hidden = !text;
 
-      // Campus counts follow the same filters as the roster.
+      // Campus counts and stacks follow the same filters as the list.
       const bySchool = new Map<string, number>();
       for (const p of people) if (!p.el.hidden && p.el.dataset.school) bySchool.set(p.el.dataset.school, (bySchool.get(p.el.dataset.school) ?? 0) + 1);
       const searching = !!(s || text);
-      tour.hidden = searching;
-      skip.hidden = searching;
       for (const b of places) {
         const n = bySchool.get(b.dataset.school!) ?? 0;
         b.querySelector(".n")!.textContent = String(n);
@@ -260,11 +303,14 @@ export function Directory() {
       }
       world.querySelector(".atlas h2 span")!.textContent = String(places.filter((b) => !b.parentElement!.hidden).length);
       for (const el of panels) {
-        const items = [...el.querySelectorAll<HTMLElement>("li")];
-        if (!items.length) continue;
-        items.forEach((li) => (li.hidden = !!byId.get(li.dataset.id!)?.hidden));
-        const n = items.filter((li) => !li.hidden).length;
-        el.querySelector(".tally")!.textContent = s || text ? `${n} of ${plural(items.length)} ${n === 1 ? "matches" : "match"} your search` : plural(items.length);
+        const prints = [...el.querySelectorAll<HTMLElement>(".pile .print")];
+        if (!prints.length) continue;
+        prints.forEach((p) => (p.hidden = !!byId.get(p.dataset.id!)?.hidden));
+        const n = prints.filter((p) => !p.hidden).length;
+        el.querySelector(".tally")!.textContent = searching
+          ? `${n} of ${plural(prints.length)} ${n === 1 ? "matches" : "match"} your search`
+          : plural(prints.length);
+        arrange(el);
       }
       tally = new Map(pins.map((p) => [p.id, bySchool.get(p.name) ?? 0]));
       globe?.counts(tally, searching);
@@ -288,14 +334,14 @@ export function Directory() {
       sync();
     }
 
-    // The globe follows the search to its most likely campus once typing pauses.
+    // On the campus map, the globe follows the search to its most likely campus once typing pauses.
     function track(wait: number) {
       clearTimeout(follow);
+      if (campus === null) return;
       follow = window.setTimeout(() => {
-        if (!guess) return auto && leave();
-        if (campus === guess.id) return;
-        if (campus === null || campus === "" || auto || guess.named || !tally.get(campus)) explore(guess.id, wait > 0, true);
-      }, guess ? wait : 0);
+        if (!guess || campus === guess.id) return;
+        if (campus === "" || guess.named || !tally.get(campus!)) explore(guess.id, wait > 0, true);
+      }, wait);
     }
 
     // Rows and section headings below the fold settle into place once, a row at a time.
@@ -324,33 +370,21 @@ export function Directory() {
       document.querySelectorAll(".wait").forEach((m) => m.classList.remove("wait"));
     }
 
-    // One profile open at a time. The portrait that was clicked, in the roster, the
-    // opening, or a campus panel, carries into the open profile and back.
+    // One profile open at a time. Opened from a print, the profile is the print turned over;
+    // opened in the list, the portrait and name carry into the open profile and back.
     let returnY: number | null = null;
     let origin: HTMLElement | null = null;
-    function morph(pairs: [Element | null | undefined, () => Element | null | undefined][], update: () => void) {
-      const names = ["portrait", "who"];
-      if (!pairs[0][0] || !motion.matches || !document.startViewTransition) return update();
-      const after: (Element | null | undefined)[] = [];
-      pairs.forEach(([before], i) => tag(before, names[i]));
-      document
-        .startViewTransition(() => {
-          pairs.forEach(([before]) => tag(before, ""));
-          update();
-          pairs.forEach(([, next], i) => tag(after[i] = next(), names[i]));
-        })
-        .finished.finally(() => after.forEach((el) => tag(el, "")));
+    function morph(el: HTMLDetailsElement, update: () => void) {
+      const parts = [el.querySelector(".frame"), el.querySelector(".who")];
+      if (!motion.matches || !document.startViewTransition) return update();
+      parts.forEach((p, i) => tag(p, ["portrait", "who"][i]));
+      document.startViewTransition(update).finished.finally(() => parts.forEach((p) => tag(p, "")));
     }
-    const portrait = (from: HTMLElement) => from.closest(".lead, li")?.querySelector("img");
-    const own = (el: HTMLDetailsElement): [Element | null, () => Element | null][] => [
-      [el.querySelector(".frame"), () => el.querySelector(".frame")],
-      [el.querySelector(".who"), () => el.querySelector(".who")],
-    ];
 
     function open(el: HTMLDetailsElement, from: HTMLElement | null, push = true) {
       settle();
       if (el.hidden) {
-        q.value = pick.value = "";
+        q.value = pick.value = where.value = "";
         apply();
         track(0);
       }
@@ -362,27 +396,35 @@ export function Directory() {
         const url = location.pathname + location.search + "#" + el.id;
         history[history.state?.profile ? "replaceState" : "pushState"]({ profile: el.id }, "", url);
       }
-      const pairs = from && !el.contains(from) ? [[portrait(from), () => el.querySelector(".frame")] as const] : own(el);
-      morph([...pairs] as [Element | null, () => Element | null][], () => {
+      const update = () => {
         people.forEach((p) => (p.el.open = p.el === el));
         reveal(el);
-      });
+      };
+      if (!from?.closest(".print")) return morph(el, update);
+      update();
+      if (!motion.matches) return;
+      el.classList.remove("turned");
+      void el.offsetWidth;
+      el.classList.add("turned");
     }
     function close(el: HTMLDetailsElement) {
       const back = origin?.isConnected ? origin : null;
       origin = null;
-      const pairs = back && !el.contains(back) ? [[el.querySelector(".frame"), () => portrait(back)] as const] : own(el);
-      morph([...pairs] as [Element | null, () => Element | null][], () => {
+      const print = back?.closest<HTMLElement>(".print");
+      const update = () => {
         el.open = false;
+        el.classList.remove("turned");
         if (returnY === null) reveal(el);
         else scrollTo(0, returnY);
         returnY = null;
-        (back ?? el.querySelector("summary")!).focus({ preventScroll: true });
-        const mark = back && !el.contains(back) ? back.closest(".lead, li") : el;
-        mark?.classList.remove("returned");
-        void (mark as HTMLElement | null)?.offsetWidth;
-        mark?.classList.add("returned");
-      });
+        (print?.querySelector<HTMLElement>(".meet") ?? back ?? el.querySelector("summary")!).focus({ preventScroll: true });
+        const mark = print ?? el;
+        mark.classList.remove("returned");
+        void mark.offsetWidth;
+        mark.classList.add("returned");
+      };
+      if (print) update();
+      else morph(el, update);
     }
     function reveal(el: HTMLElement) {
       const top = el.getBoundingClientRect().top;
@@ -402,9 +444,17 @@ export function Directory() {
         else open(el, el.querySelector("summary"));
       });
       listen(el.querySelector(".x")!, "click", () => shut(el));
+      listen(el, "animationend", () => el.classList.remove("turned"));
     });
     listen<MouseEvent>(document, "click", (e) => {
       const target = e.target as Element;
+      // A print showing behind the front one comes forward instead of opening.
+      const behind = target.closest<HTMLElement>(".pile .print[aria-hidden]");
+      if (behind) {
+        e.preventDefault();
+        const el = behind.closest<HTMLElement>(".campus")!;
+        return bring(el, stack(el).indexOf(behind));
+      }
       const opener = target.closest<HTMLAnchorElement>("a[data-open]");
       const el = opener && byId.get(opener.hash.slice(1));
       if (el && !(e.metaKey || e.ctrlKey || e.shiftKey || e.button)) {
@@ -413,25 +463,25 @@ export function Directory() {
         else open(el, opener);
         return;
       }
-      const chooser = target.closest<HTMLElement>("[data-campus]");
-      if (chooser) {
-        if (campus === null) starter = chooser;
-        explore(chooser.dataset.campus!);
+      const chooser = target.closest<HTMLElement>("button[data-campus]");
+      if (chooser) explore(chooser.dataset.campus!);
+      if (target.closest('.views [data-view="list"]')) leave();
+      // Find a mentor jumps straight past the corkboard to the search.
+      if (target.closest('a[href="#find"]')) {
+        e.preventDefault();
+        $("find").scrollIntoView();
+        q.focus({ preventScroll: true });
       }
       const zoom = target.closest<HTMLElement>("[data-zoom]");
       if (zoom) load().then((g) => g.zoom(+zoom.dataset.zoom!), () => {});
-      if (target.closest(".panel .close")) leave();
     });
     places.forEach((b) => {
-      const show = () => globe?.hover(b.dataset.campus!);
-      const hide = () => globe?.hover(null);
-      listen(b, "pointerenter", show);
-      listen(b, "focus", show);
-      listen(b, "pointerleave", hide);
-      listen(b, "blur", hide);
-    });
-    listen<KeyboardEvent>(document, "keydown", (e) => {
-      if (e.key === "Escape" && campus !== null && !people.some((p) => p.el.open) && e.target !== q && e.target !== pick) leave();
+      const on = () => globe?.hover(b.dataset.campus!);
+      const out = () => globe?.hover(null);
+      listen(b, "pointerenter", on);
+      listen(b, "focus", on);
+      listen(b, "pointerleave", out);
+      listen(b, "blur", out);
     });
     listen(window, "popstate", () => {
       const target = linked();
@@ -447,42 +497,46 @@ export function Directory() {
       track(350);
     };
     listen(q, "input", typed);
-    listen(pick, "input", typed);
-    listen($("clear"), "click", () => {
-      q.value = pick.value = "";
+    // The university box above the list and the filter beside the globe are one filter.
+    listen(pick, "input", () => {
+      where.value = pick.value;
+      typed();
+    });
+    listen(where, "input", () => {
+      pick.value = where.value;
+      typed();
+    });
+    const reset = (field: HTMLInputElement, clearQ: boolean, clearSchool: boolean) => {
+      if (clearQ) q.value = "";
+      if (clearSchool) pick.value = where.value = "";
       apply();
       track(0);
-      q.focus();
-    });
-    listen($("clear-q"), "click", () => {
-      q.value = "";
-      apply();
-      track(0);
-      q.focus();
-    });
-    listen($("all-schools"), "click", () => {
-      pick.value = "";
-      apply();
-      track(0);
-      pick.focus();
-    });
+      field.focus();
+    };
+    listen($("clear"), "click", () => reset(q, true, true));
+    listen($("clear-q"), "click", () => reset(q, true, false));
+    listen($("all-schools"), "click", () => reset(pick, false, true));
 
     const start = new URLSearchParams(location.search);
     q.value = start.get("q") || "";
-    pick.value = start.get("school") || "";
-    if (start.has("campus")) explore(start.get("campus")!, false);
+    pick.value = where.value = start.get("school") || "";
     apply();
-    track(0);
+    if (start.has("campus")) {
+      focused = true;
+      explore(start.get("campus")!, false, true);
+    }
     const first = linked();
     if (first) {
       if (first.hidden) {
-        q.value = pick.value = "";
+        q.value = pick.value = where.value = "";
         apply();
-        track(0);
       }
       first.open = true;
       first.scrollIntoView();
-    } else if (!location.search && motion.matches && matchMedia("(min-width: 641px)").matches) {
+    } else if (location.search) {
+      // Arriving with a search or a campus, such as a university link from the home page, skips the corkboard.
+      $("find").scrollIntoView();
+    } else if (motion.matches && matchMedia("(min-width: 641px)").matches) {
       arrive();
     }
     const idle = window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 1200));
@@ -490,7 +544,6 @@ export function Directory() {
     return () => {
       off.abort();
       clearTimeout(follow);
-      stepper.disconnect();
       settle();
       globe?.destroy();
     };
