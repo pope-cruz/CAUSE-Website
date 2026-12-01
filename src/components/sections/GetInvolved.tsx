@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACT_EMAIL, involvement, site } from "@/content/site";
+import { CONTACT_EMAIL, involvement, OFFICIAL_LINKS, site } from "@/content/site";
 import { Section } from "../Section";
 
 export function GetInvolved() {
@@ -22,6 +22,11 @@ export function GetInvolved() {
               ) : (
                 <span>{site.applicationNotice}</span>
               )}
+              {OFFICIAL_LINKS.map((link) => (
+                <a key={link.href} href={link.href} className="more" rel="noopener">
+                  Follow CAUSE on {link.label}
+                </a>
+              ))}
               {item.id === "mentees" ? (
                 <Link href="/mentors" className="more">
                   See this year&apos;s mentors

@@ -111,6 +111,47 @@ export function Directory() {
     let guess: { id: string; named: boolean } | null = null;
     let follow = 0;
     let turn = 0;
+
+    // The photo behind the opening changes to the campus the globe lands on, with its credit.
+    const backdrop = document.querySelector<HTMLElement>(".backdrop")!;
+    const home = backdrop.dataset.id!;
+    function scene(id: string) {
+      const cap = panels.find((el) => el.dataset.id === id)?.querySelector(".shot figcaption");
+      if (backdrop.dataset.id === id || !cap || !places.some((b) => b.dataset.campus === id && "wide" in b.dataset)) return;
+      backdrop.dataset.id = id;
+      const img = new Image();
+      img.alt = "";
+      img.src = `/campuses/${id}-wide.jpg`;
+      img.decode().then(() => {
+        if (backdrop.dataset.id !== id) return;
+        const old = [...backdrop.querySelectorAll("img")];
+        old.forEach((o) => o.classList.remove("in"));
+        setTimeout(() => old.forEach((o) => o.remove()), motion.matches ? 900 : 0);
+        backdrop.append(img);
+        img.getBoundingClientRect();
+        img.classList.add("in");
+        $("credit").replaceChildren(`${places.find((b) => b.dataset.campus === id)!.dataset.school}. `, ...[...cap.childNodes].map((n) => n.cloneNode(true)));
+      }, () => {});
+    }
+
+    // The campus tour shows the stop whose step crosses the middle of the screen.
+    const tour = document.querySelector<HTMLElement>(".tour")!;
+    const stops = [...tour.querySelectorAll<HTMLElement>(".stop")];
+    const shots = [...tour.querySelectorAll<HTMLElement>(".pin > img")];
+    const steps = [...tour.querySelectorAll<HTMLElement>(".steps > div")];
+    const show = (i: number) => [stops, shots].forEach((list) => list.forEach((el, j) => el.classList.toggle("on", i === j)));
+    const stepper = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && show(steps.indexOf(e.target as HTMLElement))), {
+      rootMargin: "-50% 0px",
+    });
+    steps.forEach((el) => stepper.observe(el));
+    stops.forEach((el, i) =>
+      listen(el, "focusin", () => {
+        if (el.classList.contains("on")) return;
+        show(i);
+        steps[i].scrollIntoView({ block: "center" });
+      }),
+    );
+
     const load = () =>
       (loading ??= import("./globe").then(({ mountGlobe }) => {
         if (off.signal.aborted) throw new Error("unmounted");
@@ -145,7 +186,9 @@ export function Directory() {
         .then((g) => g.select(id || null, animate))
         .catch(() => true);
       Promise.all([photo, moved]).then(([, done]) => {
-        if (mine === turn && done) shown.classList.add("ready");
+        if (mine !== turn) return;
+        if (done) shown.classList.add("ready");
+        if (id) scene(id);
       });
       const top = stage.getBoundingClientRect().top;
       if (!quiet && (top < 0 || top > innerHeight * 0.6)) stage.scrollIntoView({ behavior: motion.matches ? "smooth" : "auto" });
@@ -159,6 +202,7 @@ export function Directory() {
       places.forEach((b) => b.setAttribute("aria-pressed", "false"));
       sync();
       globe?.select(null);
+      scene(home);
       starter?.focus({ preventScroll: true });
     }
 
@@ -205,6 +249,7 @@ export function Directory() {
       const bySchool = new Map<string, number>();
       for (const p of people) if (!p.el.hidden && p.el.dataset.school) bySchool.set(p.el.dataset.school, (bySchool.get(p.el.dataset.school) ?? 0) + 1);
       const searching = !!(s || text);
+      tour.hidden = searching;
       for (const b of places) {
         const n = bySchool.get(b.dataset.school!) ?? 0;
         b.querySelector(".n")!.textContent = String(n);
@@ -439,6 +484,7 @@ export function Directory() {
     return () => {
       off.abort();
       clearTimeout(follow);
+      stepper.disconnect();
       settle();
       globe?.destroy();
     };

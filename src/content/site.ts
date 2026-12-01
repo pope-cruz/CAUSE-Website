@@ -25,7 +25,9 @@ export const CONTACT_EMAIL: string | null = null;
  * Verified official social or web links for the footer. Add entries only
  * after the team confirms each URL.
  */
-export const OFFICIAL_LINKS: { label: string; href: string }[] = [];
+export const OFFICIAL_LINKS: { label: string; href: string }[] = [
+  { label: "Facebook", href: "https://www.facebook.com/CAUSEPhilippines" },
+];
 
 export const site = {
   name: "CAUSE Philippines",

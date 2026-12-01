@@ -14,6 +14,14 @@ export const metadata: Metadata = {
 const PROGRAM_EMAIL = "causeph@gmail.com";
 // The mentor at the top of the page; scripts/build_directory_site.py exports a larger portrait for them.
 const LEAD = "alyza-mari-mendoza";
+// Campuses the scrolling tour stops at; each needs a wide photo in campuses.json.
+const TOUR = [
+  "Harvard University",
+  "University of Pennsylvania",
+  "University of the Philippines Diliman",
+  "New York University Abu Dhabi",
+  "Dartmouth College",
+];
 
 type Mentor = (typeof mentors)[number];
 type Campus = (typeof campuses)[number];
@@ -58,7 +66,7 @@ function CampusPanel({ c }: { c: Campus }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/campuses/${c.id}.jpg`} alt={`${c.school} campus`} loading="lazy" decoding="async" />
           <figcaption>
-            Photo: <a href={c.photo.url}>{c.photo.artist}</a>, {c.photo.license}
+            <Credit c={c} />
           </figcaption>
         </figure>
       ) : null}
@@ -78,6 +86,68 @@ function CampusPanel({ c }: { c: Campus }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+function Credit({ c }: { c: Campus }) {
+  return c.photo ? (
+    <>
+      Photo: <a href={c.photo.url}>{c.photo.artist}</a>, {c.photo.license}
+    </>
+  ) : null;
+}
+
+/** A pinned stretch of the page where each step of scrolling brings up another campus and its mentors. */
+function Tour() {
+  const stops = TOUR.map((s) => campuses.find((c) => c.school === s)!).filter((c) => c.photo?.wide);
+  return (
+    <section className="tour" aria-labelledby="tour-h">
+      <h2 id="tour-h" className="sr-only">
+        Where CAUSE mentors study
+      </h2>
+      <div className="pin">
+        {stops.map((c, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={c.id} className={i ? undefined : "on"} src={`/campuses/${c.id}-wide.jpg`} alt="" loading="lazy" decoding="async" />
+        ))}
+        {stops.map((c, i) => {
+          const people = mentors.filter((m) => m.school === c.school);
+          const faces = people.filter((m) => m.photo).slice(0, 3);
+          return (
+            <div key={c.id} className={i ? "stop" : "stop on"}>
+              <div className="mid">
+                <p className="kick">CAUSE mentors studying at</p>
+                <h3>{c.school}</h3>
+                <p className="sum">
+                  {faces.length ? plural(people.length) : people.map((m) => m.name).join(people.length > 2 ? ", " : " and ")}
+                </p>
+                <button type="button" className="more" data-campus={c.id}>
+                  Show on the globe
+                </button>
+              </div>
+              <div className="faces">
+                {faces.map((m) => (
+                  <a key={m.id} className="face" href={`#${m.id}`} data-open>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/mentors/${m.id}.jpg`} alt="" loading="lazy" />
+                    <span className="name">{m.name}</span>
+                    <span className="meta">{[m.class && `Class of ${m.class}`, m.majors.join(", ")].filter(Boolean).join(", ")}</span>
+                  </a>
+                ))}
+              </div>
+              <p className="credit">
+                <Credit c={c} />
+              </p>
+            </div>
+          );
+        })}
+      </div>
+      <div className="steps" aria-hidden="true">
+        {stops.map((c) => (
+          <div key={c.id} />
+        ))}
+      </div>
     </section>
   );
 }
@@ -145,6 +215,13 @@ export default function MentorsPage() {
   return (
     <div className="directory page">
       <header className="mast">
+        <div className="backdrop" data-id={home.id} aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="in" src={`/campuses/${home.id}-wide.jpg`} alt="" decoding="async" />
+        </div>
+        <p className="credit" id="credit">
+          {home.school}. <Credit c={home} />
+        </p>
         <div className="intro">
           <h1>Mentor Directory</h1>
           <p className="purpose">
@@ -240,7 +317,13 @@ export default function MentorsPage() {
             <ul>
               {campuses.map((c) => (
                 <li key={c.id}>
-                  <button type="button" data-campus={c.id} data-school={c.school} data-at={`${c.lon},${c.lat}`}>
+                  <button
+                    type="button"
+                    data-campus={c.id}
+                    data-school={c.school}
+                    data-at={`${c.lon},${c.lat}`}
+                    data-wide={c.photo?.wide ? "" : undefined}
+                  >
                     {c.school}
                     <span className="n">{counts.get(c.school)}</span>
                   </button>
@@ -250,6 +333,8 @@ export default function MentorsPage() {
           </div>
         </div>
       </header>
+
+      <Tour />
 
       {sections.map((s) => (
         <section key={s.heading} className="group">

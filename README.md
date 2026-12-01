@@ -104,6 +104,14 @@ globe cannot be drawn. A search also drives the globe: once typing pauses it tur
 the most likely campus (a university the search names, otherwise the one with
 the most matching mentors), and campuses without a match fade.
 
+A campus photograph sits behind the opening and changes to whichever campus the
+globe lands on, with its credit underneath. Below the opening, a pinned tour
+walks through five campuses (`TOUR` in `page.tsx`) with their mentors; it hides
+while a search or university filter is active. Backdrops use the 1600px
+`public/campuses/<id>-wide.jpg` files, made by `fetch_campuses.py --wide` for
+photos whose original is at least 1600px wide (`photo.wide` in
+`campuses.json`).
+
 Campus data is in [`src/content/campuses.json`](src/content/campuses.json),
 one record per university named in `mentors.json`:
 
@@ -183,7 +191,9 @@ Before launch, the CAUSE team should confirm:
    `SHOW_UNCONFIRMED_METRICS` is turned on.
 2. **Official contact address.** Choose the address to publish for mentee,
    mentor, and partner inquiries, then set `CONTACT_EMAIL`.
-3. **Official social links.** List them in `OFFICIAL_LINKS`.
+3. **Official social links.** Facebook (facebook.com/CAUSEPhilippines) is listed
+   in `OFFICIAL_LINKS`. CAUSE decks also name Instagram @causephilippines; add
+   it once confirmed.
 4. **Past collaborations.** The site describes EducationUSA Philippines and
    Workbean as organizations CAUSE "has worked with", not as current partners.
    Confirm that this wording is accurate and what the Workbean relationship was.
