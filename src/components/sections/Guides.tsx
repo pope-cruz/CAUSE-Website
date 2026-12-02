@@ -9,7 +9,7 @@ function size(file: string) {
   return kb < 1000 ? `${Math.round(kb)} KB` : `${(kb / 1024).toFixed(1)} MB`;
 }
 
-/** Each guide as a handout taped up on the board. */
+/** Each guide as its own pages pinned to the board, with a note taped over the corner. */
 export function Guides() {
   return (
     <Section
@@ -23,19 +23,30 @@ export function Guides() {
         </p>
       }
     >
-      <ul className="grid items-start gap-x-10 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid items-start gap-x-12 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
         {guides.map((g) => {
           const { between } = scatter(g.file);
+          const name = g.file.replace(".pdf", "");
+          // Slides are landscape; the one document is a letter-size page.
+          const [w, h] = g.length.endsWith("slides") ? [760, 428] : [760, 984];
           return (
-            <li key={g.file} className="handout paper flex flex-col" data-hold="tape" style={{ "--tilt": between(-1.5, 1.5, "deg"), "--pin-x": between(30, 70, "%") } as React.CSSProperties}>
-              <h3 className="text-xl font-bold text-ink">{g.title}</h3>
-              <p className="mt-1 text-muted">
-                {g.from}, {g.length}
-              </p>
-              <p className="mt-3 mb-5 text-pretty">{g.summary}</p>
-              <a href={`/guides/${g.file}`} className="more mt-auto self-start text-ink">
-                Download PDF ({size(g.file)})
+            <li key={g.file} className="guide" style={{ "--tilt": between(-2.5, 2.5, "deg"), "--under": between(-4, 4, "deg"), "--note": between(-2, 2, "deg") } as React.CSSProperties}>
+              <a href={`/guides/${g.file}`} className="pages" data-shape={h > w ? "tall" : undefined} tabIndex={-1} aria-hidden>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/guides/pages/${name}-back.jpg`} alt="" width={w} height={h} loading="lazy" className="paper" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/guides/pages/${name}-front.jpg`} alt="" width={w} height={h} loading="lazy" className="paper" />
               </a>
+              <div className="note paper" data-hold="tape">
+                <h3 className="text-xl font-bold text-ink">{g.title}</h3>
+                <p className="mt-1 text-muted">
+                  {g.from}, {g.length}
+                </p>
+                <p className="mt-3 mb-4 text-pretty">{g.summary}</p>
+                <a href={`/guides/${g.file}`} className="more text-ink">
+                  Download PDF ({size(g.file)})
+                </a>
+              </div>
             </li>
           );
         })}

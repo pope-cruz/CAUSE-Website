@@ -80,8 +80,18 @@
 .voice .who { display: block; font: 700 1.7rem/1 var(--font-hand); color: var(--navy); }
 .voice .id { display: block; margin-top: 2px; font: 500 1.25rem/1.1 var(--font-hand); color: var(--pencil); }
 
-/* Workshop handouts, taped up. */
-.handout { padding: 32px 26px 24px; background: #fffdf7; }
+/* Each guide's first pages pinned through the corner, and a note about it taped over the bottom. */
+.guide .pages { position: relative; display: block; }
+.guide .pages[data-shape="tall"] { width: 72%; margin-inline: auto; }
+.guide .pages img { display: block; width: 100%; height: auto; background: #fff; }
+.guide .pages img:first-child { position: absolute; inset: 0; rotate: var(--under); translate: 14px -10px; filter: brightness(0.88); }
+.guide .pages::after { content: ""; position: absolute; z-index: 2; top: 10px; left: 50%; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: var(--tack); box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.4); }
+.guide .pages img:last-child { position: relative; }
+.guide .note { width: 88%; margin: -34px 0 0 auto; padding: 24px 22px 20px; background: #fffdf7; rotate: var(--note); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .guide .pages img:last-child { transition: translate var(--t) var(--ease); }
+  .guide .pages:hover img:last-child { translate: 0 -6px; }
+}
 
 /* The admissions letter and the ruled card of where mentors study. */
 .logo { height: var(--h); }
