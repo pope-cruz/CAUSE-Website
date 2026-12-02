@@ -165,7 +165,7 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.fillStyle = INK;
-        ctx.font = `600 11px ${font}`;
+        ctx.font = `700 15px ${font}`;
         ctx.textAlign = "center";
         ctx.fillText(String(m.pins.length), m.x, m.y + 0.5);
         continue;
@@ -203,7 +203,7 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
     ctx.lineWidth = 4;
     for (const [text, x, y, strong] of labels) {
       if (x < 0 || x > w || y < 0 || y > h) continue;
-      ctx.font = `${strong ? 600 : 400} 13px ${font}`;
+      ctx.font = `${strong ? 700 : 500} 17px ${font}`;
       const width = ctx.measureText(text).width;
       const left = x + 12 + width > w - 4;
       const box = left ? [x - 12 - width, y - 9, x - 8, y + 9] : [x + 8, y - 9, x + 12 + width, y + 9];

@@ -5,7 +5,7 @@ import campuses from "@/content/campuses.json";
 import mentors from "@/content/mentors.json";
 import { hero } from "@/content/site";
 import { DrawIn } from "./DrawIn";
-import { frame, path, projection, viewBox } from "./reach";
+import { frame, projection, viewBox } from "./reach";
 
 const count = new Map<string, number>();
 for (const m of mentors) if (m.school) count.set(m.school, (count.get(m.school) ?? 0) + 1);
@@ -17,6 +17,8 @@ const places = campuses
   .sort((a, b) => geoDistance(HOME, a.at) - geoDistance(HOME, b.at));
 const abroad = places.filter((p) => p.abroad).length;
 const home = projection(HOME)!;
+// A string pinned at both ends runs straight across the paper.
+const thread = (at: Place) => `M${home.map(Math.round)}L${projection(at)!.map(Math.round)}`;
 
 // The home page's lead mentor gets the heavier thread to her campus, and her name pinned there.
 const lead = mentors.find((m) => m.id === hero.mentor)!;
@@ -37,11 +39,11 @@ export function ReachMap() {
             <g fill="none">
               {places.map((p, i) =>
                 !p.abroad ? null : (
-                  <path key={p.school} className="arc" d={path({ type: "LineString", coordinates: [HOME, p.at] }) ?? ""} pathLength={1} style={{ "--i": i } as React.CSSProperties} />
+                  <path key={p.school} className="arc" d={thread(p.at)} pathLength={1} style={{ "--i": i } as React.CSSProperties} />
                 ),
               )}
             </g>
-            <path className="arc thread" d={path({ type: "LineString", coordinates: [HOME, leadAt] }) ?? ""} pathLength={1} fill="none" style={{ "--i": 20 } as React.CSSProperties} />
+            <path className="arc thread" d={thread(leadAt)} pathLength={1} fill="none" style={{ "--i": 20 } as React.CSSProperties} />
             <g className="heads">
               {places.map((p) => {
                 const [x, y] = projection(p.at)!;

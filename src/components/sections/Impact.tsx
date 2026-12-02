@@ -51,7 +51,7 @@ export function Impact() {
                   style={{ "--h": `${size(u.logo.width)}px` } as React.CSSProperties}
                 />
               ) : (
-                <span className="font-serif text-2xl">{u.name}</span>
+                <span className="text-2xl">{u.name}</span>
               )}
             </li>
           ))}

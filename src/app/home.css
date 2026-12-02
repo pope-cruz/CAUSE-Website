@@ -28,7 +28,7 @@
 }
 
 /* A typed letter: the history of CAUSE, and what admissions looked like. */
-.letter { padding: 42px 38px 32px; font: 400 1.2rem/1.6 var(--font-serif); }
+.letter { padding: 42px 38px 32px; font-size: 1.2rem; line-height: 1.5; }
 .letter p + p { margin-top: 1em; }
 @media (width < 641px) { .letter { padding: 36px 22px 24px; font-size: 1.1rem; } }
 

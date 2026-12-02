@@ -8,7 +8,7 @@ export function SiteFooter() {
       <div className="page grid gap-10 pt-10 pb-8 md:grid-cols-[2fr_1fr_1fr]">
         <div>
           <p className="text-lg font-bold">{site.name}</p>
-          <p className="mt-1 max-w-sm font-serif text-[#e9dcc0]">
+          <p className="mt-1 max-w-sm text-[#e9dcc0]">
             {site.fullName}. A student-run nonprofit founded in {site.founded}.
           </p>
         </div>

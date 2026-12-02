@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Newsreader, Sofia_Sans, Sofia_Sans_Semi_Condensed } from "next/font/google";
+import { Caveat, Sofia_Sans_Semi_Condensed } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { site } from "@/content/site";
 import "./globals.css";
 
-const sofia = Sofia_Sans({ variable: "--font-sofia", subsets: ["latin"] });
-const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"] });
 const index = Sofia_Sans_Semi_Condensed({ variable: "--font-index", subsets: ["latin"] });
 // The handwriting on the mentor prints.
 const hand = Caveat({ variable: "--font-hand", subsets: ["latin", "latin-ext"] });
@@ -29,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sofia.variable} ${newsreader.variable} ${index.variable} ${hand.variable} antialiased`}>
+    <html lang="en" className={`${index.variable} ${hand.variable} antialiased`}>
       <body className="min-h-screen font-sans text-[1.0625rem] leading-normal">
         <a
           href="#main"

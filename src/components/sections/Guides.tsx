@@ -29,7 +29,7 @@ export function Guides() {
           return (
             <li key={g.file} className="handout paper flex flex-col" data-hold="tape" style={{ "--tilt": between(-1.5, 1.5, "deg"), "--pin-x": between(30, 70, "%") } as React.CSSProperties}>
               <h3 className="text-xl font-bold text-ink">{g.title}</h3>
-              <p className="mt-1 font-serif italic text-muted">
+              <p className="mt-1 text-muted">
                 {g.from}, {g.length}
               </p>
               <p className="mt-3 mb-5 text-pretty">{g.summary}</p>
