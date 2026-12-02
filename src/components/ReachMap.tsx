@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HOME, type Place } from "@/app/mentors/earth";
 import campuses from "@/content/campuses.json";
 import mentors from "@/content/mentors.json";
+import { hero } from "@/content/site";
 import { DrawIn } from "./DrawIn";
 import { frame, path, projection, viewBox } from "./reach";
 
@@ -16,6 +17,13 @@ const places = campuses
   .sort((a, b) => geoDistance(HOME, a.at) - geoDistance(HOME, b.at));
 const abroad = places.filter((p) => p.abroad).length;
 const home = projection(HOME)!;
+
+// The home page's lead mentor gets the corkboard's red thread to her campus, and her name pinned there.
+const lead = mentors.find((m) => m.id === hero.mentor)!;
+const leadCampus = campuses.find((c) => c.school === lead.school)!;
+const leadAt: Place = [leadCampus.lon, leadCampus.lat];
+const [lx, ly] = projection(leadAt)!;
+const spot = { left: `${(((lx - frame.x) / frame.w) * 100).toFixed(2)}%`, top: `${(((ly - frame.y) / frame.h) * 100).toFixed(2)}%` };
 
 export function ReachMap() {
   return (
@@ -39,7 +47,12 @@ export function ReachMap() {
               })}
             </g>
             <circle cx={home[0]} cy={home[1]} r={14} fill="none" className="stroke-ink" strokeWidth={1.5} />
+            <path className="arc thread" d={path({ type: "LineString", coordinates: [HOME, leadAt] }) ?? ""} pathLength={1} fill="none" style={{ "--i": 20 } as React.CSSProperties} />
           </svg>
+        </Link>
+        <Link href={`/mentors?campus=${leadCampus.id}`} className="pinned" style={spot}>
+          <i />
+          {lead.name.split(" ")[0]}, {lead.school}
         </Link>
       </DrawIn>
       <figcaption className="mt-6 grid gap-x-24 gap-y-4 text-muted lg:grid-cols-2">

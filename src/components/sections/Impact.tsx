@@ -55,7 +55,7 @@ export function Impact() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 max-w-[60em] text-sm">
+        <p className="mt-6 max-w-[34em] text-sm">
           Examples from past years; these universities are not CAUSE partners. Logos from Wikimedia Commons, each the property of its
           institution:{" "}
           {credited.map((l, i) => (

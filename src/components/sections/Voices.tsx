@@ -17,7 +17,7 @@ export function Voices() {
               <figcaption className="mt-auto pt-8">
                 <Link href={`/mentors#${m.id}`} className="group flex items-center gap-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/mentors/${m.id}.jpg`} alt="" loading="lazy" className="aspect-[4/5] w-16 object-cover" />
+                  <img src={`/mentors/${m.id}.jpg`} alt="" loading="lazy" className="aspect-[4/5] w-[4.5rem] -rotate-2 border-[5px] border-(--paper) object-cover shadow-[0_8px_16px_-8px_rgba(0,0,0,0.7)]" />
                   <span>
                     <span className="block font-semibold group-hover:underline">{m.name}</span>
                     <span className="block text-muted">{m.school}</span>

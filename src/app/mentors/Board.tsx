@@ -59,7 +59,7 @@ export function Board({ universities }: { universities: number }) {
 
         {places.map((p) =>
           p.photo ? (
-            <figure key={p.id} className="snap" data-school={p.school} aria-hidden="true" style={{ "--turn": scatter(p.id).between(-6, 3, "deg") } as React.CSSProperties}>
+            <figure key={p.id} className={p.school === prints[0].school ? "snap on" : "snap"} data-school={p.school} aria-hidden="true" style={{ "--turn": scatter(p.id).between(-6, 3, "deg") } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/campuses/${p.id}.jpg`} alt="" loading="lazy" decoding="async" />
               <figcaption>{school(p.school).short}</figcaption>
@@ -120,7 +120,7 @@ export function Board({ universities }: { universities: number }) {
           <p className="credit">
             {places.map((p) =>
               p.photo ? (
-                <span key={p.id} data-school={p.school}>
+                <span key={p.id} className={p.school === prints[0].school ? "on" : undefined} data-school={p.school}>
                   {p.school}. Photo: <a href={p.photo.url}>{p.photo.artist}</a>, {p.photo.license}
                 </span>
               ) : null,

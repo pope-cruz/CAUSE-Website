@@ -1,6 +1,6 @@
 import { geoGraticule10, geoPath } from "d3-geo";
 import type { Metadata } from "next";
-import { Caveat, Graduate } from "next/font/google";
+import { Graduate } from "next/font/google";
 import campuses from "@/content/campuses.json";
 import mentors from "@/content/mentors.json";
 import { Board } from "./Board";
@@ -19,8 +19,7 @@ export const metadata: Metadata = {
 
 const PROGRAM_EMAIL = "causeph@gmail.com";
 
-// The handwriting on the board, and the varsity letters on its pennants.
-const hand = Caveat({ variable: "--font-hand", subsets: ["latin", "latin-ext"] });
+// The varsity letters on the pennants; the handwriting comes from the layout.
 const felt = Graduate({ variable: "--font-felt", subsets: ["latin"], weight: "400" });
 
 type Mentor = (typeof mentors)[number];
@@ -99,22 +98,18 @@ function Earth() {
   );
 }
 
-/** A campus: its name slip with a snapshot pinned beside it and a small stack of the corkboard's prints. */
+/** A campus: its name slip and a small stack of the corkboard's prints. */
 function CampusPanel({ c }: { c: Campus }) {
   const people = mentors.filter((m) => m.school === c.school);
   const arms = crest(c.school);
   const { between } = scatter(c.id);
-  const style = { "--slip": between(-2.6, 1.4, "deg"), "--snap": between(2, 8, "deg") } as React.CSSProperties;
+  const style = { "--slip": between(-2.6, 1.4, "deg") } as React.CSSProperties;
   return (
     <section className="campus" data-id={c.id} hidden aria-labelledby={`at-${c.id}`} style={style}>
       <header className="slip">
         <h2 id={`at-${c.id}`}>{c.school}</h2>
         <p className="tally">{plural(people.length)}</p>
       </header>
-      {c.photo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="snap" src={`/campuses/${c.id}.jpg`} alt={`${c.school} campus`} loading="lazy" decoding="async" />
-      ) : null}
       <div className="pile">
         {people.map((m) => (
           <Print key={m.id} m={m} />
@@ -249,7 +244,7 @@ function Entry({ m }: { m: Mentor }) {
 
 export default function MentorsPage() {
   return (
-    <div className={`directory page ${hand.variable} ${felt.variable}`} data-view="list">
+    <div className={`directory page ${felt.variable}`} data-view="list">
       <Board universities={counts.size} />
       <header className="mast" id="find">
         <h2>Find a mentor</h2>
@@ -313,6 +308,23 @@ export default function MentorsPage() {
               </span>
             );
           })}
+          {/* The chosen campus's snapshot, pinned over the chart's other corner. */}
+          {campuses.map((c) =>
+            c.photo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={c.id}
+                className="snap"
+                data-id={c.id}
+                hidden
+                src={`/campuses/${c.id}.jpg`}
+                alt={`${c.school} campus`}
+                loading="lazy"
+                decoding="async"
+                style={{ "--snap": scatter(c.id).between(2, 8, "deg") } as React.CSSProperties}
+              />
+            ) : null,
+          )}
         </div>
         <div className="stacks" aria-live="polite">
           <section className="campus" data-id="" hidden>

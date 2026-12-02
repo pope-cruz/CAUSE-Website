@@ -105,6 +105,12 @@ export function Directory() {
     const panel = world.querySelector<HTMLElement>(".stacks")!;
     const panels = [...world.querySelectorAll<HTMLElement>(".campus")];
     const flags = [...world.querySelectorAll<HTMLElement>(".stage .flag")];
+    const snaps = [...world.querySelectorAll<HTMLImageElement>(".stage .snap")];
+    const mast = $("find");
+    // On a laptop the map takes the height the search card leaves (directory.css).
+    const fit = matchMedia("(min-width: 1180px) and (min-height: 560px)");
+    const measure = new ResizeObserver(() => directory.style.setProperty("--mast", `${mast.offsetHeight}px`));
+    measure.observe(mast);
     const places = [...world.querySelectorAll<HTMLButtonElement>(".atlas [data-campus]")];
     const pins: Pin[] = places.map((b) => ({
       id: b.dataset.campus!,
@@ -223,25 +229,35 @@ export function Directory() {
         el.classList.remove("ready");
       }
       flags.forEach((f) => (f.hidden = f.dataset.id !== id));
+      snaps.forEach((s) => (s.hidden = true));
       places.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.campus === id)));
       sync();
       const shown = panels.find((el) => !el.hidden)!;
-      const img = shown.querySelector<HTMLImageElement>("img");
-      const photo = Promise.race([img?.decode().catch(() => {}), new Promise((r) => setTimeout(r, 900))]);
+      const snap = snaps.find((s) => s.dataset.id === id);
+      if (snap) snap.loading = "eager";
+      const photo = Promise.race([snap?.decode().catch(() => {}), new Promise((r) => setTimeout(r, 900))]);
       const moved = load()
         .then((g) => g.select(id || null, animate))
         .catch(() => true);
       Promise.all([photo, moved]).then(([, done]) => {
         if (mine !== turn || !done) return;
         shown.classList.add("ready");
-        if (id) deal(shown);
+        if (snap) snap.hidden = false;
+        // A link straight to a campus opens on its stack already dealt.
+        if (id && animate) deal(shown);
       });
       if (quiet) return;
-      // Side by side, the whole map comes into view under the switch back to the list; stacked on a phone, the campus's prints do.
+      const behavior = motion.matches ? "smooth" : "auto";
+      // On a laptop the search card and the whole map fill the window; side by side on a tablet, the map comes into view
+      // under the switch back to the list; stacked on a phone, the campus's prints do.
+      if (fit.matches) {
+        if (Math.abs(mast.getBoundingClientRect().top - 12) > 2) mast.scrollIntoView({ behavior });
+        return;
+      }
       const wide = matchMedia("(min-width: 780px)").matches;
       const box = (wide ? views[0].parentElement! : panel).getBoundingClientRect();
       if (box.top < 0 || box.top > innerHeight * (wide ? 0.4 : 0.75)) {
-        scrollTo({ top: scrollY + box.top - (wide ? 16 : innerHeight * 0.3), behavior: motion.matches ? "smooth" : "auto" });
+        scrollTo({ top: scrollY + box.top - (wide ? 16 : innerHeight * 0.3), behavior });
       }
     }
     function leave() {
@@ -250,6 +266,7 @@ export function Directory() {
       show();
       panels.forEach((el) => (el.hidden = true));
       flags.forEach((f) => (f.hidden = true));
+      snaps.forEach((s) => (s.hidden = true));
       places.forEach((b) => b.setAttribute("aria-pressed", "false"));
       sync();
       globe?.select(null, false);
@@ -536,8 +553,10 @@ export function Directory() {
       }
       first.open = true;
       first.scrollIntoView();
-    } else if (location.search) {
-      // Arriving with a search or a campus, such as a university link from the home page, skips the corkboard.
+    } else if (location.search || location.hash === "#find") {
+      // Arriving with a search or a campus, such as a university link from the home page, or at the search itself, skips the corkboard.
+      // The #find is dropped so the profiles' own hashes are all the history holds.
+      if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
       $("find").scrollIntoView();
     } else if (motion.matches && matchMedia("(min-width: 641px)").matches) {
       arrive();
@@ -546,6 +565,7 @@ export function Directory() {
     idle(() => load().catch(() => {}));
     return () => {
       off.abort();
+      measure.disconnect();
       clearTimeout(follow);
       settle();
       globe?.destroy();

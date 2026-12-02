@@ -34,6 +34,7 @@ export function Sequence() {
     const brass = board.querySelector<HTMLElement>(".brass")!;
     const thread = board.querySelector<SVGPathElement>(".thread path")!;
     const count = board.querySelector<HTMLElement>(".count")!;
+    const ledge = board.querySelector<HTMLElement>(".ledge")!;
     const [back, ahead] = board.querySelectorAll<HTMLButtonElement>(".turn button");
     const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     const off = new AbortController();
@@ -47,8 +48,9 @@ export function Sequence() {
     const top = () => parseFloat(getComputedStyle(stage).top) || 0;
     const run = () => board.offsetHeight - stage.offsetHeight;
 
-    function position() {
-      let x = Math.min(Math.max((top() - board.getBoundingClientRect().top) / run(), 0), 1) * total;
+    /** How far the page has scrolled through the board, in screen heights of the stretches. */
+    const travel = () => Math.min(Math.max((top() - board.getBoundingClientRect().top) / run(), 0), 1) * total;
+    function position(x: number) {
       for (const [len, from, to] of stretches) {
         if (x <= len) return from + (to - from) * (x / len);
         x -= len;
@@ -71,7 +73,8 @@ export function Sequence() {
     let front = 0;
     let tied = -1;
     function frame() {
-      const raw = position();
+      const x = travel();
+      const raw = position(x);
       const s = motion.matches ? raw : Math.round(raw);
       const k = Math.min(Math.floor(s), n - 2);
       const u = s - k;
@@ -114,6 +117,11 @@ export function Sequence() {
       for (const el of shown) el.classList.toggle("on", el.dataset.school === school(now));
       back.disabled = now === 0;
       ahead.disabled = now === n - 1;
+      // Past the rest on the last print, the ledge slides down out of the board (fades, with reduced motion) before the board scrolls away.
+      const gone = ease(Math.min(Math.max((x - total + EDGE * 0.4) / (EDGE * 0.4), 0), 1));
+      ledge.style.transform = gone && motion.matches ? `translateY(${(gone * 100).toFixed(1)}%)` : "";
+      ledge.style.opacity = gone && !motion.matches ? (1 - gone).toFixed(3) : "";
+      ledge.style.visibility = gone === 1 ? "hidden" : "";
       const settled = u === 0 || u === 1;
       // A campus pin stays put while consecutive prints share a university.
       const kept = school(k) === school(k + 1);
