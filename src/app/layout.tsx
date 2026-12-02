@@ -28,7 +28,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${index.variable} ${hand.variable} antialiased`}>
-      <body className="min-h-screen font-sans text-[1.0625rem] leading-normal">
+      <body className="flex min-h-screen flex-col font-sans text-[1.0625rem] leading-normal">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-(--sun) focus:px-5 focus:py-3 focus:font-semibold focus:text-(--navy)"
@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main" tabIndex={-1} className="outline-none">
+        <main id="main" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
         <SiteFooter />

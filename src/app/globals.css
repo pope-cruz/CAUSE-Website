@@ -41,7 +41,8 @@
   --torn: polygon(2% 0, 98% 0, 100% 16%, 97% 32%, 100% 48%, 97% 64%, 100% 80%, 98% 100%, 2% 100%, 0 84%, 3% 68%, 0 52%, 3% 36%, 0 20%);
 }
 
-html { overflow-x: clip; scrollbar-color: #7a4e28 #d09856; }
+/* The cork belongs to the body, not the page canvas, so it slides with everything pinned to it; past the edges is the walnut frame. */
+html { overflow-x: clip; scrollbar-color: #7a4e28 #d09856; background: var(--walnut); }
 body {
   background: #d09856 url(/board/cork.jpg);
   color: var(--navy);
