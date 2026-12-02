@@ -120,26 +120,33 @@
 .zoom button:hover { background: #fff; }
 .zoom svg { width: 18px; height: 18px; fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; }
 
+/* A campus: the name slip with the campus snapshot pinned beside it, then the stack. */
+.campus:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.campus > .slip { grid-area: 1 / 1; }
+.campus > .pile { grid-row: 2; grid-column: 1 / -1; }
+.campus > .turn { grid-row: 3; }
+.campus > .credit { grid-column: 1 / -1; }
 /* A paper slip pinned above each stack with the campus name and its count. */
 .stacks { grid-area: stacks; min-width: 0; }
 .slip { position: relative; display: inline-block; max-width: 100%; padding: 20px 18px 12px; background: var(--paper); color: var(--navy); box-shadow: var(--lift); rotate: var(--slip, -1.2deg); }
 .campus h2 { font: 700 2.1rem/1.02 var(--font-hand); text-wrap: balance; overflow-wrap: anywhere; }
 .campus .tally { margin-top: 2px; color: var(--pencil); }
 .campus[data-id=""] .tally { max-width: 22em; color: var(--navy); font: 400 1.15rem/1.45 var(--font-serif); }
-/* A small stack of the same prints the corkboard uses, with a snapshot of the campus tucked in behind. */
-.pile { display: grid; width: min(100%, 16rem); margin: 44px 0 0 4px; }
+/* A small stack of the same prints the corkboard uses. */
+.pile { display: grid; width: min(100%, 16rem); margin: 30px 0 0 4px; }
 .pile > * { grid-area: 1 / 1; }
-.pile .snap { z-index: 0; align-self: start; justify-self: end; width: 74%; aspect-ratio: 4 / 3; object-fit: cover; translate: 34% -8%; rotate: 7deg; border: 6px solid var(--paper); box-shadow: var(--lift); }
+.campus > .snap { grid-area: 1 / 2; width: clamp(110px, 42vw, 150px); margin: 6px 0 0 -8px; aspect-ratio: 4 / 3; object-fit: cover; rotate: var(--snap, 5deg); border: 6px solid var(--paper); box-shadow: var(--lift); }
 .pile .print { align-self: start; transform-origin: 50% 100%; }
 .pile .print[hidden] { display: none; }
 .pile .print[aria-hidden] { cursor: pointer; }
 .pile .print .name { font-size: 1.6rem; }
-.campus:not(.ready) .pile > * { visibility: hidden; }
-.campus .turn { display: inline-flex; margin-top: 22px; padding: 6px; background: var(--paper); color: var(--navy); box-shadow: var(--lift); }
+.campus:not(.ready) :is(.pile > *, > .snap) { visibility: hidden; }
+.campus .turn { grid-column: 1 / -1; justify-self: start; display: inline-flex; margin-top: 22px; padding: 6px; background: var(--paper); color: var(--navy); box-shadow: var(--lift); }
 .campus .turn button:hover:not(:disabled) { background: rgba(19, 37, 79, 0.08); }
 .campus .count { font-weight: 700; }
 .campus .credit { display: table; margin-top: 16px; padding: 3px 9px; background: var(--paper); color: var(--pencil); rotate: 0.8deg; box-shadow: 0 1px 3px rgba(40, 20, 0, 0.3); }
-.campus > .pennant { width: min(240px, 80%); margin: 30px 0 0 var(--flag-x, 0); rotate: var(--flag, -5deg); }
+/* The chosen campus's pennant, tacked over the chart's upper corner and lapping past its frame. */
+.stage .flag { position: absolute; z-index: 3; top: 0; left: var(--flag-x); width: min(220px, 40%); translate: 0 -38%; rotate: var(--flag); }
 
 /* The index of universities, on a ruled card: a compact semi-condensed face, counts in tabular figures. */
 .atlas { position: relative; grid-area: atlas; min-width: 0; padding: 30px 22px 18px; background: var(--card); box-shadow: var(--lift); rotate: 0.5deg; font-family: var(--font-index), var(--font-sans); }
@@ -314,6 +321,7 @@
   .mentor .words, .mentor .why { clear: left; font-size: 1.05rem; padding-top: 4px; }
   .mentor .words { font-size: 1.35rem; }
   .mentor .badge { width: 58px; padding: 7px; left: clamp(22px, var(--bx), calc(100% - 22px)); font-size: calc(var(--size) * 0.84); }
+  .directory .mentor .badge[data-crest] { padding: 10px; }
   .mentor .more { clear: left; }
   .mentor[open] { --photo: 84px; padding: 32px 18px 26px; }
   .mentor[open] .frame + .text { display: flow-root; margin-left: 0; }

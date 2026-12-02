@@ -104,6 +104,7 @@ export function Directory() {
     const canvas = sky.querySelector("canvas")!;
     const panel = world.querySelector<HTMLElement>(".stacks")!;
     const panels = [...world.querySelectorAll<HTMLElement>(".campus")];
+    const flags = [...world.querySelectorAll<HTMLElement>(".stage .flag")];
     const places = [...world.querySelectorAll<HTMLButtonElement>(".atlas [data-campus]")];
     const pins: Pin[] = places.map((b) => ({
       id: b.dataset.campus!,
@@ -221,10 +222,11 @@ export function Directory() {
         el.hidden = el.dataset.id !== id;
         el.classList.remove("ready");
       }
+      flags.forEach((f) => (f.hidden = f.dataset.id !== id));
       places.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.campus === id)));
       sync();
       const shown = panels.find((el) => !el.hidden)!;
-      const img = shown.querySelector<HTMLImageElement>(".pile img");
+      const img = shown.querySelector<HTMLImageElement>("img");
       const photo = Promise.race([img?.decode().catch(() => {}), new Promise((r) => setTimeout(r, 900))]);
       const moved = load()
         .then((g) => g.select(id || null, animate))
@@ -247,6 +249,7 @@ export function Directory() {
       campus = null;
       show();
       panels.forEach((el) => (el.hidden = true));
+      flags.forEach((f) => (f.hidden = true));
       places.forEach((b) => b.setAttribute("aria-pressed", "false"));
       sync();
       globe?.select(null, false);

@@ -8,7 +8,7 @@ import { Directory } from "./Directory";
 import { HOME, LIGHT, SHADE, land, orthographic } from "./earth";
 import { Print, initials } from "./Print";
 import { scatter } from "./scatter";
-import { Badge, Pennant } from "./schools";
+import { Badge, Pennant, crest } from "./schools";
 import "./board.css";
 import "./directory.css";
 
@@ -99,22 +99,23 @@ function Earth() {
   );
 }
 
-/** A campus as a small stack of the same prints the corkboard uses, with a snapshot of the campus tucked behind. */
+/** A campus: its name slip with a snapshot pinned beside it and a small stack of the corkboard's prints. */
 function CampusPanel({ c }: { c: Campus }) {
   const people = mentors.filter((m) => m.school === c.school);
+  const arms = crest(c.school);
   const { between } = scatter(c.id);
-  const style = { "--slip": between(-2.6, 1.4, "deg"), "--flag": between(-11, 4, "deg"), "--flag-x": between(0, 44, "px") } as React.CSSProperties;
+  const style = { "--slip": between(-2.6, 1.4, "deg"), "--snap": between(2, 8, "deg") } as React.CSSProperties;
   return (
     <section className="campus" data-id={c.id} hidden aria-labelledby={`at-${c.id}`} style={style}>
       <header className="slip">
         <h2 id={`at-${c.id}`}>{c.school}</h2>
         <p className="tally">{plural(people.length)}</p>
       </header>
+      {c.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="snap" src={`/campuses/${c.id}.jpg`} alt={`${c.school} campus`} loading="lazy" decoding="async" />
+      ) : null}
       <div className="pile">
-        {c.photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="snap" src={`/campuses/${c.id}.jpg`} alt={`${c.school} campus`} loading="lazy" decoding="async" />
-        ) : null}
         {people.map((m) => (
           <Print key={m.id} m={m} />
         ))}
@@ -135,7 +136,11 @@ function CampusPanel({ c }: { c: Campus }) {
           Campus photo: <a href={c.photo.url}>{c.photo.artist}</a>, {c.photo.license}
         </p>
       ) : null}
-      <Pennant name={c.school} />
+      {arms ? (
+        <p className="credit">
+          Crest: <a href={arms.url}>{arms.artist}</a>, {arms.license}
+        </p>
+      ) : null}
     </section>
   );
 }
@@ -300,6 +305,14 @@ export default function MentorsPage() {
               <Chevron d="M5 12h14" />
             </button>
           </p>
+          {campuses.map((c) => {
+            const { between } = scatter(`${c.id} flag`);
+            return (
+              <span key={c.id} className="flag" data-id={c.id} hidden style={{ "--flag": between(-7, 4, "deg"), "--flag-x": between(-3, 6, "%") } as React.CSSProperties}>
+                <Pennant name={c.school} />
+              </span>
+            );
+          })}
         </div>
         <div className="stacks" aria-live="polite">
           <section className="campus" data-id="" hidden>
@@ -355,8 +368,8 @@ export default function MentorsPage() {
         </button>
       </div>
       <p className="note">
-        Compiled by CAUSE Philippines from mentor applications and past directories. Campus photographs are from Wikimedia
-        Commons, credited where they appear. Questions about the mentorship program go to{" "}
+        Compiled by CAUSE Philippines from mentor applications and past directories. Campus photographs and university crests are
+        from Wikimedia Commons, credited on each campus page. Questions about the mentorship program go to{" "}
         <a href={`mailto:${PROGRAM_EMAIL}`}>{PROGRAM_EMAIL}</a>.
       </p>
       <Directory />

@@ -136,6 +136,9 @@
   text-align: center;
   text-wrap: balance;
 }
+.directory .badge[data-crest] { padding: 13px; background: radial-gradient(circle, #fbf8ee 0 58%, var(--felt) 59%); }
+.badge[data-crest]::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.6), transparent 42%); box-shadow: inset 0 -5px 8px rgba(0, 0, 0, 0.18); }
+.badge img { width: 100%; height: 100%; object-fit: contain; }
 
 .board .print { position: absolute; z-index: 4; left: calc(var(--cx) - var(--w) / 2); bottom: calc(var(--base) + var(--lip) - var(--m)); width: var(--w); padding: var(--p) var(--p) var(--m); transform-origin: 50% 100%; }
 .board .print figcaption { padding-bottom: calc(var(--p) * 1.2); }

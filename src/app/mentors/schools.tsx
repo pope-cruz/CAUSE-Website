@@ -1,3 +1,6 @@
+import { useId } from "react";
+import crests from "@/content/crests.json";
+
 /**
  * Each university's common short name and the two colors its pennant and button are cut from: the felt, then the
  * letters. Both come from the school's colors in Wikipedia's Module:College color data, except Caltech's letters,
@@ -62,19 +65,50 @@ export function school(name: string) {
   return { short, felt, letters };
 }
 
-/** A felt pennant: the sleeve on the left, the school's short name stitched along the taper. */
+/**
+ * The school's crest from Wikimedia Commons, if it has an openly licensed one (scripts/fetch_crests.py), and no wider
+ * than `wide` to its height: a button can carry a short wordmark, the pennant's round patch only an emblem.
+ */
+export function crest(name: string, wide = 2.6) {
+  const c = crests.find((x) => x.school === name);
+  return c && c.width / c.height <= wide ? c : undefined;
+}
+
+/**
+ * A felt pennant, sagging a little from its sleeve: the school's crest printed on a patch by the sleeve,
+ * its short name stitched along the taper, and the felt's grain over both.
+ */
 export function Pennant({ name, className }: { name: string; className?: string }) {
   const { short, felt, letters } = school(name);
-  const size = Math.min(40, 180 / (short.length * 0.68));
+  const c = crest(name, 1.3);
+  const grain = `felt${useId().replace(/[^\w-]/g, "")}`;
+  const [x, room] = c ? [106, 150] : [44, 180];
+  const size = Math.min(c ? 34 : 40, room / (short.length * 0.68));
+  const fit = c && Math.min(46 / c.width, 46 / c.height);
   return (
-    <svg className={`pennant ${className ?? ""}`} viewBox="0 0 320 100" aria-hidden="true">
-      <path d="M26 2 318 50 26 98Z" fill={felt} />
-      <path d="M34 9 296 50 34 91" fill="none" stroke={letters} strokeOpacity="0.55" strokeWidth="1.6" strokeDasharray="5 4" />
-      <rect x="2" y="2" width="26" height="96" fill={letters} />
-      <rect x="2" y="2" width="26" height="96" fill="#000" opacity="0.12" />
-      <text x="44" y="50" dy="0.36em" fill={letters} fontSize={size} textLength={Math.min(180, short.length * 0.68 * size)} lengthAdjust="spacingAndGlyphs">
-        {short}
-      </text>
+    <svg className={`pennant ${className ?? ""}`} viewBox="0 0 320 104" aria-hidden="true">
+      <filter id={grain}>
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" />
+        <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.7 0 0 0 -0.22" />
+        <feComposite in2="SourceGraphic" operator="in" />
+        <feMerge>
+          <feMergeNode in="SourceGraphic" />
+          <feMergeNode />
+        </feMerge>
+      </filter>
+      <g filter={`url(#${grain})`}>
+        <path d="M26 2Q176 22 318 56Q176 82 26 98Z" fill={felt} />
+        <path d="M34 9Q170 28 296 55Q170 76 34 91" fill="none" stroke={letters} strokeOpacity="0.55" strokeWidth="1.6" strokeDasharray="5 4" />
+        <rect x="2" y="2" width="26" height="96" fill={letters} />
+        <rect x="2" y="2" width="26" height="96" fill="#000" opacity="0.12" />
+        {c ? <circle cx="70" cy="50" r="29" fill="#fbf8ee" stroke={letters} strokeWidth="2" /> : null}
+        <text x={x} y="51" dy="0.36em" fill={letters} fontSize={size} textLength={Math.min(room, short.length * 0.68 * size)} lengthAdjust="spacingAndGlyphs" transform={`rotate(2 ${x} 51)`}>
+          {short}
+        </text>
+      </g>
+      {c && fit ? (
+        <image href={`/crests/${c.id}.png`} x={70 - (c.width * fit) / 2} y={50 - (c.height * fit) / 2} width={c.width * fit} height={c.height * fit} />
+      ) : null}
       {[16, 84].map((y) => (
         <g key={y}>
           <circle cx="15" cy={y} r="6.5" fill="#d8232a" />
@@ -85,14 +119,16 @@ export function Pennant({ name, className }: { name: string; className?: string 
   );
 }
 
-/** A pinback button in the school's colors. */
+/** A pinback button: the school's crest printed on a cream face inside a rim of its color, or its name where it has none. */
 export function Badge({ name }: { name: string }) {
   const { short, felt, letters } = school(name);
+  const c = crest(name);
   const longest = Math.max(...short.split(" ").map((w) => w.length));
   const size = `${Math.min(18, Math.round(52 / (longest * 0.5)))}px`;
   return (
-    <span className="badge" style={{ "--felt": felt, "--letters": letters, "--size": size } as React.CSSProperties} aria-hidden="true">
-      <span>{short}</span>
+    <span className="badge" data-crest={c ? "" : undefined} style={{ "--felt": felt, "--letters": letters, "--size": size } as React.CSSProperties} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {c ? <img src={`/crests/${c.id}.png`} alt="" loading="lazy" decoding="async" /> : <span>{short}</span>}
     </span>
   );
 }
