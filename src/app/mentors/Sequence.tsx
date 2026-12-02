@@ -2,11 +2,8 @@
 
 import { useEffect } from "react";
 
-// Scrolling past the board, in screen heights: a still stretch on each print and a change between them.
-const EDGE = 0.35;
-const STILL = 0.6;
-const CHANGE = 0.8;
-// The share of a change spent putting the front print away before the next one rises.
+// How long one turn takes, and the share of it spent putting the front print away before the next one rises.
+const TURN = 1100;
 const AWAY = 0.5;
 
 type Pose = { x: number; y: number; s: number; r: number; d: number };
@@ -20,8 +17,8 @@ const blend = (a: Pose, b: Pose, t: number): Pose => ({
 });
 
 /**
- * Ties the corkboard to scrolling: the print in front, its red thread to a campus pin,
- * and the previous and next buttons all follow one position, so scrolling back undoes it.
+ * Turns the prints in the box with the ledge's buttons: the print in front, its red thread to a campus pin,
+ * the campus snapshot and the count all follow one position, so turning back undoes a turn.
  */
 export function Sequence() {
   useEffect(() => {
@@ -34,48 +31,18 @@ export function Sequence() {
     const brass = board.querySelector<HTMLElement>(".brass")!;
     const thread = board.querySelector<SVGPathElement>(".thread path")!;
     const count = board.querySelector<HTMLElement>(".count")!;
-    const ledge = board.querySelector<HTMLElement>(".ledge")!;
     const [back, ahead] = board.querySelectorAll<HTMLButtonElement>(".turn button");
     const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     const off = new AbortController();
     const n = prints.length;
     const school = (i: number) => prints[i % n].dataset.school;
 
-    // Each stretch carries the position from one print to another; a still stretch stays on one.
-    const stretches: [len: number, from: number, to: number][] = [[EDGE, 0, 0]];
-    for (let i = 1; i < n; i++) stretches.push([CHANGE, i - 1, i], [i < n - 1 ? STILL : EDGE, i, i]);
-    const total = stretches.reduce((t, [len]) => t + len, 0);
-    const top = () => parseFloat(getComputedStyle(stage).top) || 0;
-    const run = () => board.offsetHeight - stage.offsetHeight;
-
-    /** How far the page has scrolled through the board, in screen heights of the stretches. */
-    const travel = () => Math.min(Math.max((top() - board.getBoundingClientRect().top) / run(), 0), 1) * total;
-    function position(x: number) {
-      for (const [len, from, to] of stretches) {
-        if (x <= len) return from + (to - from) * (x / len);
-        x -= len;
-      }
-      return n - 1;
-    }
-    /** Where the page rests on print i: halfway through its still stretch. */
-    function rest(i: number) {
-      let x = 0;
-      for (const [len, from, to] of stretches) {
-        if (from === i && to === i) {
-          x += len / 2;
-          break;
-        }
-        x += len;
-      }
-      return board.getBoundingClientRect().top + scrollY - top() + (x / total) * run();
-    }
-
+    let at = 0; // the position, in prints
+    let target = 0;
     let front = 0;
     let tied = -1;
     function frame() {
-      const x = travel();
-      const raw = position(x);
-      const s = motion.matches ? raw : Math.round(raw);
+      const s = at;
       const k = Math.min(Math.floor(s), n - 2);
       const u = s - k;
       const w = prints[0].offsetWidth;
@@ -115,13 +82,8 @@ export function Sequence() {
         roam.dataset.campus = prints[now].dataset.campus;
       }
       for (const el of shown) el.classList.toggle("on", el.dataset.school === school(now));
-      back.disabled = now === 0;
-      ahead.disabled = now === n - 1;
-      // Past the rest on the last print, the ledge slides down out of the board (fades, with reduced motion) before the board scrolls away.
-      const gone = ease(Math.min(Math.max((x - total + EDGE * 0.4) / (EDGE * 0.4), 0), 1));
-      ledge.style.transform = gone && motion.matches ? `translateY(${(gone * 100).toFixed(1)}%)` : "";
-      ledge.style.opacity = gone && !motion.matches ? (1 - gone).toFixed(3) : "";
-      ledge.style.visibility = gone === 1 ? "hidden" : "";
+      back.disabled = target === 0;
+      ahead.disabled = target === n - 1;
       const settled = u === 0 || u === 1;
       // A campus pin stays put while consecutive prints share a university.
       const kept = school(k) === school(k + 1);
@@ -173,17 +135,26 @@ export function Sequence() {
       thread.setAttribute("d", d);
     }
 
+    // Each frame moves the position toward the target at one print per turn.
     let queued = 0;
-    const tick = () => {
-      queued ||= requestAnimationFrame(() => {
-        queued = 0;
+    let last = 0;
+    function step(t: number) {
+      const by = (last ? t - last : 16) / TURN;
+      last = t;
+      at = Math.abs(target - at) <= by ? target : at + Math.sign(target - at) * by;
+      frame();
+      queued = at === target ? 0 : requestAnimationFrame(step);
+      if (!queued) last = 0;
+    }
+    function turn(by: number) {
+      target = Math.min(Math.max(target + by, 0), n - 1);
+      if (motion.matches) queued ||= requestAnimationFrame(step);
+      else {
+        at = target;
         frame();
-      });
-    };
-    const turn = (step: number) => scrollTo({ top: rest(Math.min(Math.max(front + step, 0), n - 1)), behavior: motion.matches ? "smooth" : "auto" });
-    addEventListener("scroll", tick, { passive: true, signal: off.signal });
+      }
+    }
     addEventListener("resize", () => (frame(), place()), { signal: off.signal });
-    motion.addEventListener("change", frame, { signal: off.signal });
     back.addEventListener("click", () => turn(-1), { signal: off.signal });
     ahead.addEventListener("click", () => turn(1), { signal: off.signal });
     document.fonts?.ready.then(() => !off.signal.aborted && place());

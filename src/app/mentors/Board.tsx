@@ -35,7 +35,7 @@ export function Board({ universities }: { universities: number }) {
   });
   const campus = (school: string) => places.find((p) => p.school === school)!.id;
   return (
-    <section className="board" aria-labelledby="board-h" style={{ "--n": prints.length } as React.CSSProperties}>
+    <section className="board" aria-labelledby="board-h">
       <div className="stage">
         <div className="corner">
           <div className="placard">

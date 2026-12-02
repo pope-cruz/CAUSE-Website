@@ -1,12 +1,11 @@
 /*
- * The corkboard at the top of the directory. The stage stays put while the page scrolls past it,
- * and Sequence.tsx moves the prints in the box, the red thread, and the campus pin.
+ * The corkboard at the top of the directory, one screen tall. The ledge's buttons turn the prints in the box,
+ * and Sequence.tsx moves them, the red thread, and the campus pin.
  * The cork, placard, ways in, prints and merch are shared with the rest of the site (globals.css).
  */
 .board {
   --head: 73px; /* the site header above the board */
   position: relative;
-  height: calc(100svh - var(--head) + (var(--n) - 1) * 140svh + 10svh);
   margin-inline: calc(50% - 50vw);
   background: #d09856 url(/board/cork.jpg);
   color: var(--navy);
@@ -26,8 +25,7 @@
   --edge: max(var(--gutter), calc(50vw - 720px + var(--gutter)));
   --map: min(34vw, 500px);
   --top: clamp(24px, 6svh, 64px);
-  position: sticky;
-  top: var(--head);
+  position: relative;
   height: var(--h);
   overflow: hidden;
 }
@@ -115,7 +113,6 @@
  * and a campus label pinned beside the print takes the thread. The print shifts left to leave it room.
  */
 @media (width < 641px) {
-  .board { height: calc(100svh - var(--head) + (var(--n) - 1) * 90svh + 10svh); }
   .board .stage { --w: min(60vw, (var(--h) - 330px) * 0.66); --ledge: 60px; --cx: 42%; --edge: 16px; }
   .corner { top: 14px; right: 16px; width: auto; }
   .placard { padding: 16px 18px 16px; rotate: -1deg; }
