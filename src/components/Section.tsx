@@ -3,24 +3,26 @@ import type { ReactNode } from "react";
 type SectionProps = {
   id: string;
   title: ReactNode;
+  /** A line or two on the placard under the name. */
   intro?: ReactNode;
-  surface?: boolean;
+  /** Pinned beside the placard from `lg` up, below it on smaller screens. */
+  beside?: ReactNode;
+  tilt?: string;
   children: ReactNode;
 };
 
-/** A full-width band: heading and intro side by side from `lg` up, content across the page below. */
-export function Section({ id, title, intro, surface, children }: SectionProps) {
+/** A stretch of the board: the section's name on a navy placard, and its paper pinned below. */
+export function Section({ id, title, intro, beside, tilt, children }: SectionProps) {
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className={`scroll-mt-6 py-16 sm:py-20 ${surface ? "bg-surface" : ""}`}>
-      <div className="page">
-        <div className="grid gap-x-24 gap-y-5 lg:grid-cols-2">
-          <h2 id={`${id}-heading`} className="max-w-[16em] text-4xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-5xl">
-            {title}
-          </h2>
-          {intro ? <div className="max-w-[34em] text-pretty lg:pt-2">{intro}</div> : null}
-        </div>
-        <div className="mt-12 sm:mt-16">{children}</div>
+    <section id={id} aria-labelledby={`${id}-heading`} className="page scroll-mt-6 pt-24 sm:pt-32">
+      <div className={beside ? "grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]" : undefined}>
+        <header className="sign" style={tilt ? ({ "--tilt": tilt } as React.CSSProperties) : undefined}>
+          <h2 id={`${id}-heading`}>{title}</h2>
+          {intro ? <div className="about">{intro}</div> : null}
+        </header>
+        {beside}
       </div>
+      <div className="mt-14 sm:mt-16">{children}</div>
     </section>
   );
 }

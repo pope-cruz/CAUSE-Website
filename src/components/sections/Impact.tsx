@@ -2,6 +2,7 @@ import Link from "next/link";
 import logos from "@/content/logos.json";
 import mentors from "@/content/mentors.json";
 import { collaborations, featuredSchools, gallery, reported, SHOW_UNCONFIRMED_METRICS, universities } from "@/content/site";
+import { Section } from "../Section";
 
 // Logos drawn in white, which would vanish on this band.
 const LIGHT = ["Case Western Reserve University"];
@@ -20,21 +21,21 @@ export function Impact() {
   const credited = admitted.flatMap((i) => (i.logo ? [i.logo] : []));
   const orgs = collaborations.map((org) => ({ ...org, logo: logo(org.name) }));
   return (
-    <section id="impact" aria-labelledby="impact-heading" className="scroll-mt-6 bg-ink py-16 text-canvas sm:py-20">
-      <div className="page">
-        <div className="grid gap-x-24 gap-y-5 lg:grid-cols-2">
-          <h2 id="impact-heading" className="max-w-[16em] text-4xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-5xl">
-            Where CAUSE mentees were admitted, and where mentors study now.
-          </h2>
-          {SHOW_UNCONFIRMED_METRICS ? (
-            <div className="max-w-[34em] text-pretty lg:pt-2">
-              <p className="text-xl">{reported.text}</p>
-              <p className="mt-3 text-sm">{reported.note}</p>
-            </div>
-          ) : null}
-        </div>
-
-        <h3 className="mt-14 font-semibold">Universities where mentees have been admitted</h3>
+    <Section
+      id="impact"
+      tilt="1.4deg"
+      title="Where CAUSE mentees were admitted, and where mentors study now."
+      intro={
+        SHOW_UNCONFIRMED_METRICS ? (
+          <p>
+            {reported.text}
+            <small>{reported.note}</small>
+          </p>
+        ) : undefined
+      }
+    >
+      <div className="letter paper" style={{ "--tilt": "-0.5deg" } as React.CSSProperties}>
+        <h3 className="text-xl font-bold text-ink">Universities where mentees have been admitted</h3>
         <ul className="mt-8 flex flex-wrap items-center gap-x-12 gap-y-8 sm:gap-x-16">
           {admitted.map((u) => (
             <li key={u.name}>
@@ -55,7 +56,7 @@ export function Impact() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 max-w-[34em] text-sm">
+        <p className="mt-8 max-w-[44em] text-sm text-muted">
           Examples from past years; these universities are not CAUSE partners. Logos from Wikimedia Commons, each the property of its
           institution:{" "}
           {credited.map((l, i) => (
@@ -69,45 +70,38 @@ export function Impact() {
           ))}
           .
         </p>
+      </div>
 
-        <h3 className="mt-14 font-semibold">Where this year&apos;s mentors study</h3>
-        <ul className="mt-6 columns-1 gap-x-12 sm:columns-2 lg:columns-3">
-          {studying.slice(0, SHOWN).map((name) => (
-            <li key={name} className="break-inside-avoid border-t border-canvas/20 py-2.5">
-              <Link href={`/mentors?school=${encodeURIComponent(name)}`} className="flex items-baseline justify-between gap-4 hover:underline">
-                <span>{name}</span>
-                <span className="tabular-nums">{count(name)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-6">
-          <Link href="/mentors" className="more">
-            All {studying.length} universities in the directory
-          </Link>
-        </p>
-
-        {gallery.length > 0 ? (
-          <ul className="mt-16 grid grid-cols-2 gap-4 lg:grid-cols-3">
-            {gallery.map((photo) => (
-              <li key={photo.src}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.src} alt={photo.alt} className="aspect-[4/3] w-full object-cover" loading="lazy" />
+      <div className="mt-16 grid items-start gap-x-10 gap-y-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="index paper px-7 pt-5 pb-6" style={{ "--tilt": "0.6deg" } as React.CSSProperties}>
+          <h3>Where this year&apos;s mentors study</h3>
+          <ul className="columns-1 gap-x-10 sm:columns-2">
+            {studying.slice(0, SHOWN).map((name) => (
+              <li key={name} className="break-inside-avoid">
+                <Link href={`/mentors?school=${encodeURIComponent(name)}`} className="flex items-baseline justify-between gap-4 no-underline hover:underline">
+                  <span className="truncate">{name}</span>
+                  <span className="tally">{count(name)}</span>
+                </Link>
               </li>
             ))}
           </ul>
-        ) : null}
+          <p>
+            <Link href="/mentors" className="more">
+              All {studying.length} universities in the directory
+            </Link>
+          </p>
+        </div>
 
-        <div className="mt-16 grid gap-x-12 gap-y-8 border-t border-canvas/20 pt-8 lg:grid-cols-[1fr_2fr]">
-          <h3 className="font-semibold">Organizations we have worked with</h3>
-          <ul className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
+        <div className="paper px-7 pt-9 pb-7" style={{ "--tilt": "-1.2deg", "--pin-x": "80%" } as React.CSSProperties}>
+          <h3 className="text-xl font-bold text-ink">Organizations we have worked with</h3>
+          <ul className="mt-6 space-y-8">
             {orgs.map((org) => (
               <li key={org.name}>
                 {org.logo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/logos/${org.logo.id}.png`} alt={org.name} height={120} width={org.logo.width} loading="lazy" className="h-12 w-auto" />
+                  <img src={`/logos/${org.logo.id}.png`} alt={org.name} height={120} width={org.logo.width} loading="lazy" className="h-11 w-auto" />
                 ) : (
-                  <p className="text-xl font-semibold">{org.name}</p>
+                  <p className="text-xl font-bold text-ink">{org.name}</p>
                 )}
                 <p className="mt-3 text-pretty">{org.detail}</p>
               </li>
@@ -115,6 +109,17 @@ export function Impact() {
           </ul>
         </div>
       </div>
-    </section>
+
+      {gallery.length > 0 ? (
+        <ul className="mt-16 grid grid-cols-2 gap-6 lg:grid-cols-3">
+          {gallery.map((photo) => (
+            <li key={photo.src} className="paper p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo.src} alt={photo.alt} className="aspect-[4/3] w-full object-cover" loading="lazy" />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </Section>
   );
 }

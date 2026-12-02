@@ -1,0 +1,95 @@
+/*
+ * The home page, pinned on the same cork as the directory: the promise on a placard, a mentor's print beside it,
+ * then each section as paper under its own placard. The shared pieces live in globals.css.
+ */
+
+/* The opening: placard and the two ways in on the left, the lead mentor's print, her campus, and a note on the right. */
+#hero { padding-top: clamp(28px, 6svh, 64px); }
+.opening { display: grid; gap: 56px 48px; align-items: start; }
+.promise { position: relative; z-index: 2; max-width: 34rem; }
+#hero .placard h1 { font-size: clamp(2.6rem, 4.6vw, 4.4rem); }
+#hero .placard .lede { max-width: 26em; font-size: 1.2rem; }
+.lead { position: relative; justify-self: center; width: min(100%, 34rem); }
+.lead .print { z-index: 2; width: min(20rem, 62%, (100svh - 263px) * 0.6); margin: 56px 0 0 auto; rotate: 2.4deg; }
+#hero .print .name { font-size: 2.1rem; }
+#hero .print .meet { font-size: 1.05rem; }
+.lead .snapshot { position: absolute; z-index: 1; top: 0; left: 0; width: min(17rem, 52%); --tilt: -5deg; }
+#hero .note { position: absolute; z-index: 3; left: -3%; top: calc(min(17rem, 52%) * 0.75 + 96px); max-width: min(13rem, 36%); padding: 22px 16px 12px; font: 700 1.35rem/1.15 var(--font-hand); color: var(--navy); --tilt: -2deg; }
+@media (width >= 1024px) {
+  .opening { grid-template-columns: minmax(0, 32rem) minmax(0, 1fr); }
+}
+@media (width < 641px) {
+  #hero .placard { padding: 26px 22px 26px; rotate: -1.2deg; }
+  #hero .placard .badge { right: 10px; bottom: -30px; width: 58px; }
+  #hero .placard .lede { font-size: 1.05rem; }
+  #hero .print .name { font-size: 1.6rem; }
+  #hero .note { font-size: 1.15rem; }
+  .seek { font-size: 1.1rem; padding: 11px 18px; }
+}
+
+/* A typed letter: the history of CAUSE, and what admissions looked like. */
+.letter { padding: 42px 38px 32px; font: 400 1.2rem/1.6 var(--font-serif); }
+.letter p + p { margin-top: 1em; }
+@media (width < 641px) { .letter { padding: 36px 22px 24px; font-size: 1.1rem; } }
+
+/* The reach map, a folded sun-yellow chart with a red thread from home to every campus, and pins at each. */
+.reach { position: relative; max-width: 68rem; background: var(--sun); rotate: -0.6deg; box-shadow: var(--lift); }
+.reach > a { display: block; }
+.reach::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(to right, transparent 32.9%, rgba(19, 37, 79, 0.22) 33.3%, rgba(255, 255, 255, 0.16) 33.7%, transparent 45%, transparent 66.2%, rgba(19, 37, 79, 0.22) 66.6%, rgba(255, 255, 255, 0.16) 67%, transparent 78%),
+    linear-gradient(to bottom, transparent 49.5%, rgba(19, 37, 79, 0.2) 50%, rgba(255, 255, 255, 0.14) 50.4%, transparent 62%); }
+.reach::after { content: ""; position: absolute; top: 10px; left: 10px; right: 10px; height: 14px; z-index: 2; pointer-events: none;
+  background: radial-gradient(circle at 7px 7px, #ff9b92, var(--red) 5px, #7a0d10 6px, transparent 7px) left / 14px 14px no-repeat, radial-gradient(circle at 7px 7px, #ff9b92, var(--red) 5px, #7a0d10 6px, transparent 7px) right / 14px 14px no-repeat; }
+.reach svg { filter: drop-shadow(1px 2px 1px rgba(30, 10, 0, 0.3)); }
+.reach .arc { stroke: var(--red); stroke-width: 1.2; stroke-opacity: 0.75; stroke-dasharray: 1; }
+.reach .thread { stroke-width: 2.6; stroke-opacity: 1; }
+.reach .heads circle { fill: var(--red); stroke: #7a0d10; stroke-width: 1; transform-box: fill-box; transform-origin: center; }
+.reach .home { fill: var(--sun); stroke: var(--navy); stroke-width: 3.5; }
+/* The lead mentor's name on a paper tag at her campus, under a red tack. */
+.reach .pinned { position: absolute; z-index: 3; translate: -80% 14px; padding: 5px 11px 7px; background: var(--paper); color: var(--navy); font: 700 1.35rem/1.05 var(--font-hand); white-space: nowrap; text-decoration: underline 1.5px var(--red); text-underline-offset: 3px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); rotate: -1.6deg; }
+.reach .pinned:hover { background: #fff; }
+.reach .pinned:focus-visible { outline-offset: 3px; }
+.reach .pinned i { position: absolute; top: -20px; left: 80%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--tack); box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.4); }
+.atlas-map { position: relative; }
+.atlas-map .note { z-index: 3; max-width: 22rem; margin: -26px 0 0 auto; padding: 30px 24px 20px; --tilt: 1.2deg; }
+@media (width < 641px) {
+  .reach .arc { stroke-width: 2.4; }
+  .reach .heads circle { scale: 1.7; }
+  .reach .pinned { font-size: 1.1rem; }
+  .atlas-map .note { margin: 28px 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reach[data-draw="armed"] .arc { stroke-dashoffset: 1; }
+  .reach[data-draw="armed"] :is(.heads circle, .pinned) { opacity: 0; }
+  .reach[data-draw] .arc { transition: stroke-dashoffset 1600ms var(--ease) calc(var(--i) * 30ms); }
+  .reach[data-draw] .heads circle { transition: opacity 500ms var(--ease) 1200ms; }
+  .reach[data-draw] .pinned { transition: opacity 400ms var(--ease) 1900ms; }
+}
+
+/* How mentorship works: a heading on a taped slip, then the four steps on tags, numbered in red pen. */
+.jot { display: inline-block; padding: 22px 22px 10px; font: 700 2.2rem/1 var(--font-hand); color: var(--navy); --tilt: -1deg; }
+.step { padding: 34px 22px 22px; }
+.step .numeral { display: block; margin-bottom: 6px; font: 700 3.6rem/0.9 var(--font-hand); color: var(--red); }
+
+/* Mentors' own words, written on postcards, with their print taped to the corner. */
+.voice { display: flex; flex-direction: column; padding: 38px 28px 24px; }
+.voice blockquote { font: 500 1.5rem/1.3 var(--font-hand); color: var(--navy); text-wrap: pretty; }
+.voice figcaption { margin-top: 26px; }
+.voice img { width: 4.5rem; aspect-ratio: 4 / 5; object-fit: cover; border: 5px solid #fff; box-shadow: 0 2px 6px rgba(40, 20, 0, 0.4); rotate: -3deg; }
+.voice .who { display: block; font: 700 1.7rem/1 var(--font-hand); color: var(--navy); }
+.voice .id { display: block; margin-top: 2px; font: 500 1.25rem/1.1 var(--font-hand); color: var(--pencil); }
+
+/* Workshop handouts, taped up. */
+.handout { padding: 32px 26px 24px; background: #fffdf7; }
+
+/* The admissions letter and the ruled card of where mentors study. */
+.logo { height: var(--h); }
+@media (width < 641px) { .logo { height: calc(var(--h) * 0.7); } }
+#impact .tally { font: 700 1.5rem/1 var(--font-hand); color: var(--red); }
+
+/* Postcards from two campuses, one for each way in. */
+.postcard { padding: 14px 14px 22px; }
+.postcard > img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.postcard > :not(img) { margin-inline: 14px; }
+.postcard h3 { margin-top: 20px; margin-bottom: 8px; font: 700 2.6rem/1 var(--font-hand); color: var(--navy); }

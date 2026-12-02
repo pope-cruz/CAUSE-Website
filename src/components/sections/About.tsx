@@ -6,17 +6,14 @@ export function About() {
   return (
     <Section
       id="about"
-      surface
       title={about.title}
-      intro={
-        <>
-          <div className="space-y-5 font-serif text-xl leading-relaxed">
-            {about.history.map((paragraph) => (
-              <p key={paragraph.slice(0, 32)}>{paragraph}</p>
-            ))}
-          </div>
-          <p className="mt-5 text-muted">{about.reach}</p>
-        </>
+      beside={
+        <div className="letter paper" style={{ "--tilt": "0.8deg", "--pin-x": "12%" } as React.CSSProperties}>
+          {about.history.map((paragraph) => (
+            <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+          ))}
+          <p className="text-muted">{about.reach}</p>
+        </div>
       }
     >
       <ReachMap />

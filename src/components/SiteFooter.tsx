@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { nav, OFFICIAL_LINKS, site } from "@/content/site";
 
+/** The bottom of the board's walnut frame. */
 export function SiteFooter() {
   return (
-    <footer className="page mt-24 pb-10">
-      <div className="grid gap-10 border-t border-line pt-8 text-muted md:grid-cols-[2fr_1fr_1fr]">
+    <footer className="wood mt-24 border-t-[7px] border-[#7a4e28]">
+      <div className="page grid gap-10 pt-10 pb-8 md:grid-cols-[2fr_1fr_1fr]">
         <div>
-          <p className="font-semibold text-ink">{site.name}</p>
-          <p className="mt-1 max-w-sm">
+          <p className="text-lg font-bold">{site.name}</p>
+          <p className="mt-1 max-w-sm font-serif text-[#e9dcc0]">
             {site.fullName}. A student-run nonprofit founded in {site.founded}.
           </p>
         </div>
@@ -15,9 +16,7 @@ export function SiteFooter() {
           <ul className="space-y-1">
             {nav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="hover:text-ink hover:underline">
-                  {item.label}
-                </Link>
+                <Link href={item.href}>{item.label}</Link>
               </li>
             ))}
           </ul>
@@ -27,7 +26,7 @@ export function SiteFooter() {
             <ul className="space-y-1">
               {OFFICIAL_LINKS.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="hover:text-ink hover:underline" rel="noopener">
+                  <a href={link.href} rel="noopener">
                     {link.label}
                   </a>
                 </li>
@@ -37,10 +36,10 @@ export function SiteFooter() {
             <p>Announcements are shared through official CAUSE Philippines channels.</p>
           )}
         </div>
+        <p className="text-sm text-[#e9dcc0] md:col-span-3">
+          © {new Date().getFullYear()} {site.name}
+        </p>
       </div>
-      <p className="mt-10 text-sm text-muted">
-        © {new Date().getFullYear()} {site.name}
-      </p>
     </footer>
   );
 }

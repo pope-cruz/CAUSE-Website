@@ -355,7 +355,7 @@ export default function MentorsPage() {
 
       {sections.map((s, i) => (
         <section key={s.heading} className="group" id={i ? undefined : "list"}>
-          <header className="tag">
+          <header className="tag sign">
             <h2>
               {s.heading}
               <span>{s.people.length}</span>

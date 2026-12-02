@@ -1,120 +1,98 @@
 @import "tailwindcss";
 
 /*
- * Charcoal canvas, ivory text, and the sky blue of the CAUSE logo as the only
- * accent. Contrast on canvas: text 15.2:1, muted 8.9:1, sky 9.9:1.
+ * The whole site is one corkboard in a walnut frame: honey cork, navy ink and placards, cream paper,
+ * sun-yellow paper, red thread and tacks. Text set straight on the cork is navy (5.9:1); grey pencil only on paper.
  */
 @theme {
-  --color-canvas: #171a20;
-  --color-surface: #20242b;
-  --color-ink: #f3efe7;
-  --color-muted: #b4bac3;
-  --color-line: #30353e;
-  --color-sky: #6dcff6;
+  --color-canvas: #d09856;
+  --color-surface: #f8f4ea;
+  --color-ink: #13254f;
+  --color-muted: #4f5461;
+  --color-line: rgba(19, 37, 79, 0.16);
 
   --font-sans: var(--font-sofia), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-newsreader), Georgia, serif;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --t: 260ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  /* The page utility's side padding, for full-bleed bands that line up with it. */
+  /* The page utility's side padding, for full-bleed pieces that line up with it. */
   --gutter: 16px;
   @media (width >= 641px) { --gutter: 40px; }
   @media (width >= 1280px) { --gutter: 56px; }
-  /* The mentor directory's corkboard: navy ink, sun-yellow paper, red thread, and the prints on it. */
   --navy: #13254f;
   --sun: #f6c443;
   --red: #d8232a;
   --paper: #f8f4ea;
+  --card: #f2e9d0; /* index cards, older than the prints */
+  --cream: #fbf3df; /* ink on navy */
   --pencil: #4f5461; /* secondary text on paper, 7:1 */
+  --rule: rgba(52, 98, 160, 0.22); /* an index card's blue lines */
+  --walnut: #4a2d17;
+  --lift: 0 1px 2px rgba(20, 12, 0, 0.3), 0 12px 24px -10px rgba(40, 20, 0, 0.55);
+  --tack: radial-gradient(circle at 35% 30%, #ff9b92, var(--red) 45%, #7a0d10);
+  --brass: radial-gradient(circle at 35% 30%, #fff3c4, var(--sun) 45%, #9c7410);
   /* Masking tape: translucent, a little warm, torn at both ends. */
   --tape: linear-gradient(rgba(255, 255, 255, 0.3), rgba(120, 90, 40, 0.08)), rgba(232, 220, 186, 0.84);
   --torn: polygon(2% 0, 98% 0, 100% 16%, 97% 32%, 100% 48%, 97% 64%, 100% 80%, 98% 100%, 2% 100%, 0 84%, 3% 68%, 0 52%, 3% 36%, 0 20%);
 }
 
+html { overflow-x: clip; scrollbar-color: #7a4e28 #d09856; }
 body {
-  background: var(--color-canvas);
-  color: var(--color-ink);
+  background: #d09856 url(/board/cork.jpg);
+  color: var(--navy);
 }
+::selection { background: var(--sun); color: var(--navy); }
+:focus-visible { outline: 2px solid var(--navy); outline-offset: 4px; }
+a { text-decoration-color: var(--red); text-underline-offset: 4px; }
 
-::selection {
-  background: var(--color-sky);
-  color: var(--color-canvas);
-}
+/* The walnut frame: the header along the top of the board, the footer along the bottom, and the ledge between. */
+.wood { background: var(--walnut); color: #f6ead2; }
+.wood :focus-visible { outline-color: #f6ead2; }
+.wood a:hover { text-decoration: underline 2px var(--sun); text-underline-offset: 5px; }
 
-:focus-visible {
-  outline: 2px solid var(--color-sky);
-  outline-offset: 4px;
-}
+/* Link with a red underline that thickens on hover. */
+.more { display: inline-flex; position: relative; padding-bottom: 4px; font-weight: 700; }
+.more::before { content: ""; position: absolute; left: 0; bottom: 0; height: 1.5px; width: 100%; background: var(--red); }
+@media (prefers-reduced-motion: no-preference) { .more::before { transition: height var(--t) var(--ease); } }
+@media (hover: hover) { .more:hover::before { height: 3px; } }
 
-a {
-  text-decoration-color: var(--color-sky);
-  text-underline-offset: 4px;
-}
-
-/* Link with a sky underline that thickens on hover, shared by the home page and the directory. */
-.more {
-  display: inline-flex;
-  position: relative;
-  padding-bottom: 4px;
-  font-weight: 600;
-}
-.more::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 1px;
-  width: 100%;
-  background: var(--color-sky);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .more::before {
-    transition: height var(--t) var(--ease);
-  }
-}
-@media (hover: hover) {
-  .more:hover::before {
-    height: 3px;
-  }
-}
-
-/* Full-bleed campus photograph behind a page's opening, running up under the header and fading into the canvas. */
-html { overflow-x: clip; }
-.backdrop { position: absolute; z-index: -1; top: -160px; bottom: -48px; left: 50%; width: 100vw; margin-left: -50vw; overflow: hidden; }
-.backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; opacity: 0; }
-.backdrop img.in { opacity: 1; }
-.backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to bottom, rgba(23, 26, 32, 0.5), rgba(23, 26, 32, 0.25) 35%, rgba(23, 26, 32, 0.7) 75%, var(--color-canvas)),
-    linear-gradient(to right, rgba(23, 26, 32, 0.9), rgba(23, 26, 32, 0.78) 40%, rgba(23, 26, 32, 0.35) 80%);
-}
-@media (max-width: 640px) {
-  .backdrop::after { background: linear-gradient(to bottom, rgba(23, 26, 32, 0.74), rgba(23, 26, 32, 0.82) 55%, var(--color-canvas)); }
-}
-/* On the home page the campus stays clear on the right, around the lead mentor's portrait. */
-@media (min-width: 1024px) {
-  #hero .backdrop::after {
-    background:
-      linear-gradient(to bottom, rgba(23, 26, 32, 0.8), rgba(23, 26, 32, 0.75) 17%, rgba(23, 26, 32, 0) 32%, rgba(23, 26, 32, 0.1) 45%, rgba(23, 26, 32, 0.78) 72%, var(--color-canvas)),
-      linear-gradient(to right, rgba(23, 26, 32, 0.92), rgba(23, 26, 32, 0.86) 50%, rgba(23, 26, 32, 0.15) 72%);
-  }
-}
-@media (641px <= width < 1024px) {
-  #hero .backdrop::after { background: linear-gradient(to bottom, rgba(23, 26, 32, 0.74), rgba(23, 26, 32, 0.82) 55%, var(--color-canvas)); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .backdrop img { transition: opacity 900ms var(--ease); }
-  .backdrop img.in { @starting-style { opacity: 0; } }
-}
-.credit { font: italic 400 0.85rem/1.4 var(--font-serif); color: rgba(243, 239, 231, 0.75); }
+.credit { font: italic 400 0.85rem/1.4 var(--font-serif); color: var(--navy); }
 .credit a { color: inherit; }
+
+/* Paper pinned to the cork: a red tack at the top, or a strip of tape where `data-hold="tape"`. */
+.paper { position: relative; background: var(--paper); color: #1d2027; box-shadow: var(--lift); rotate: var(--tilt, 0deg); }
+.paper::before { content: ""; position: absolute; z-index: 2; top: 8px; left: var(--pin-x, 50%); width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: var(--tack); box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.4); }
+.paper[data-hold="tape"]::before { top: -13px; width: 104px; height: 28px; margin-left: -52px; border-radius: 0; background: var(--tape); box-shadow: none; clip-path: var(--torn); rotate: 4deg; }
+/* A ruled index card: its title written above the red line, the rest on the blue ones. */
+.index { background: linear-gradient(var(--red), var(--red)) 0 66px / 100% 1.5px no-repeat, repeating-linear-gradient(transparent 0 29px, var(--rule) 29px 30px) 0 67px / 100% calc(100% - 67px) no-repeat, var(--card); }
+.index { min-width: 0; }
+.index > h3 { height: 45px; font: 700 clamp(1.45rem, 6vw, 2rem)/45px var(--font-hand); color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.index p, .index li { line-height: 30px; }
+
+/* A navy placard, pinned crooked with a sun-yellow tack: the board's title, and each section's name. */
+.placard, .sign { position: relative; background: var(--navy); color: var(--cream); box-shadow: 0 2px 3px rgba(20, 12, 0, 0.35), 0 16px 28px -12px rgba(40, 20, 0, 0.55); }
+.placard::before, .sign::before { content: ""; position: absolute; top: 10px; left: 50%; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; background: var(--brass); box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.45); }
+.placard { padding: 30px 30px 32px; rotate: -2.2deg; }
+.placard .org { color: var(--sun); font-weight: 700; font-size: 1.05rem; }
+.placard h1 { margin-top: 4px; font-size: clamp(2.5rem, 4.4vw, 4.1rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.02em; text-wrap: balance; }
+.placard .lede { margin-top: 16px; font: 400 1.1rem/1.45 var(--font-serif); text-wrap: pretty; }
+.placard .badge { right: -30px; bottom: -22px; rotate: 13deg; }
+.sign { display: inline-block; max-width: min(100%, 42rem); padding: 30px 28px 20px; rotate: var(--tilt, -1.4deg); }
+.sign h2 { font: 700 clamp(2.1rem, 3.2vw, 2.75rem)/1.02 var(--font-hand); text-wrap: balance; }
+.sign h2 span { color: var(--sun); }
+.sign .about { margin-top: 8px; max-width: 34em; font: 400 1.1rem/1.45 var(--font-serif); color: #e9dfc6; text-wrap: pretty; }
+.sign .about small { display: block; margin-top: 6px; font-size: 0.9rem; }
+
+/* The ways in: sun-yellow paper with navy ink and a red underline, and a plain paper one beside it. */
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 30px; }
+.seek { display: inline-block; padding: 13px 24px; background: var(--sun); border: 2px solid var(--navy); color: var(--navy); font-size: 1.25rem; font-weight: 800; text-decoration: underline 2px var(--red); text-underline-offset: 5px; }
+.seek:hover { background: #ffd866; }
+.roam { display: inline-block; padding: 9px 14px; background: var(--paper); border: 1px solid rgba(19, 37, 79, 0.45); color: var(--navy); font-weight: 700; text-decoration: none; }
+.roam:hover { background: #fff; }
 
 /*
  * A mentor as a print, on the home page and the directory: paper border, the portrait, and the name, school, and class written on the margin.
@@ -129,55 +107,35 @@ html { overflow-x: clip; }
 .print .where { display: block; margin-top: 4px; font: 500 1.3rem/1.1 var(--font-hand); color: var(--pencil); text-wrap: balance; }
 .print .meet { display: inline-block; margin-top: 8px; padding: 2px 0; color: var(--navy); font-weight: 700; text-decoration: underline 2px var(--red); text-underline-offset: 4px; }
 .print .meet:hover { text-decoration-thickness: 3px; }
-.print .tack { position: absolute; z-index: 1; top: calc(var(--p) / 2 - 6px); right: 7%; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9b92, var(--red) 45%, #7a0d10); box-shadow: 1px 2px 2px rgba(0, 0, 0, 0.4); }
-.print :focus-visible { outline-color: var(--navy); }
+.print .tack { position: absolute; z-index: 1; top: calc(var(--p) / 2 - 6px); right: 7%; width: 12px; height: 12px; border-radius: 50%; background: var(--tack); box-shadow: 1px 2px 2px rgba(0, 0, 0, 0.4); }
 
-/* The way in to the directory, as it is on the corkboard: sun-yellow paper, navy ink, a red underline. */
-.seek { display: inline-block; padding: 13px 24px; background: var(--sun); border: 2px solid var(--navy); color: var(--navy); font-size: 1.25rem; font-weight: 800; text-decoration: underline 2px var(--red); text-underline-offset: 5px; }
-.seek:hover { background: #ffd866; }
-
-/* The home page's lead mentor, a print laid over her campus. */
-#hero .lead { width: min(100%, 20rem); }
-#hero .print { --p: 11px; rotate: 2deg; }
-#hero .print .name { font-size: 2.1rem; }
-#hero .print .meet { font-size: 1.05rem; }
-@media (width < 1024px) { #hero .lead { width: min(78%, 18rem); margin-left: 4px; } }
-@media (width < 641px) { #hero .lead { width: min(64%, 15rem); } }
-
-/* Logos on the ivory band, each sized by its shape (see Impact.tsx). */
-.logo { height: var(--h); }
-.bg-ink .more::before { background: #1d6d8f; }
-@media (width < 641px) { .logo { height: calc(var(--h) * 0.7); } }
-
-/* Full-bleed photo panels whose text lines up with the page column. */
-.panel { padding-inline: var(--gutter); }
-.panel::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(23, 26, 32, 0.94), rgba(23, 26, 32, 0.86) 45%, rgba(23, 26, 32, 0.25)); }
-@media (width >= 1024px) {
-  .panel-l { padding-left: max(var(--gutter), calc(50vw - 720px + var(--gutter))); }
-  .panel-r { padding-right: max(var(--gutter), calc(50vw - 720px + var(--gutter))); }
+/* Merch: a felt pennant (schools.tsx), tacked at its sleeve, and a domed pinback button. */
+.pennant { display: block; height: auto; overflow: visible; filter: drop-shadow(0 2px 1.5px rgba(20, 12, 0, 0.35)) drop-shadow(0 10px 8px rgba(40, 20, 0, 0.28)); }
+.pennant text { font-family: var(--font-felt), var(--font-sans); }
+.badge {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  aspect-ratio: 1;
+  padding: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.3), transparent 32%), var(--felt);
+  box-shadow: inset 0 0 0 4px var(--felt), inset 0 0 0 5.5px var(--letters), inset 0 -5px 8px rgba(0, 0, 0, 0.25), 0 2px 2px rgba(20, 12, 0, 0.35), 0 6px 10px -2px rgba(40, 20, 0, 0.35);
+  color: var(--letters);
+  font: 800 var(--size, 13px)/1 var(--font-index), var(--font-sans);
+  text-align: center;
+  text-wrap: balance;
 }
+.badge[data-crest] { padding: 13px; background: radial-gradient(circle, #fbf8ee 0 58%, var(--felt) 59%); }
+.badge[data-crest]::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.4), transparent 30%); box-shadow: inset 0 -5px 8px rgba(0, 0, 0, 0.18); }
+.badge img { width: 100%; height: 100%; object-fit: contain; }
 
-/* The reach map: lines from the Philippines draw out once, nearest first, then the campuses appear. */
-.reach img { mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(transparent, #000 12%); mask-composite: intersect; }
-.reach .arc { stroke-width: 1.4; stroke-opacity: 0.5; stroke-dasharray: 1; }
-.reach circle { transform-box: fill-box; transform-origin: center; }
-.reach .thread { stroke: var(--red); stroke-width: 2.25; stroke-opacity: 1; }
-/* The lead mentor's name on a paper tag at her campus, under a red tack, as on the corkboard's map. */
-.reach .pinned { position: absolute; translate: -80% 14px; padding: 5px 11px 7px; background: var(--paper); color: var(--navy); font: 700 1.35rem/1.05 var(--font-hand); white-space: nowrap; text-decoration: underline 1.5px var(--red); text-underline-offset: 3px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); rotate: -1.6deg; }
-.reach .pinned:hover { background: #fff; }
-.reach .pinned:focus-visible { outline-offset: 3px; }
-.reach .pinned i { position: absolute; top: -20px; left: 80%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9b92, var(--red) 45%, #7a0d10); box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.4); }
-@media (width < 641px) {
-  .reach .arc { stroke-width: 3; }
-  .reach g circle { scale: 1.8; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .reach[data-draw="armed"] .arc { stroke-dashoffset: 1; }
-  .reach[data-draw="armed"] :is(g circle, .pinned) { opacity: 0; }
-  .reach[data-draw] .arc { transition: stroke-dashoffset 1600ms var(--ease) calc(var(--i) * 30ms); }
-  .reach[data-draw] g circle { transition: opacity 500ms var(--ease) 1200ms; }
-  .reach[data-draw] .pinned { transition: opacity 400ms var(--ease) 1900ms; }
-}
+/* A campus snapshot taped to the cork, its name written on the bottom margin. */
+.snapshot { padding: 8px 8px 0; }
+.snapshot img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.snapshot figcaption { padding: 6px 4px 10px; font: 700 1.6rem/1 var(--font-hand); color: var(--navy); text-align: center; }
 
 @utility page {
   margin-inline: auto;

@@ -1,7 +1,7 @@
 /*
  * The corkboard at the top of the directory. The stage stays put while the page scrolls past it,
  * and Sequence.tsx moves the prints in the box, the red thread, and the campus pin.
- * Honey cork, navy ink, sun-yellow paper, red thread (globals.css); the photographs supply the rest.
+ * The cork, placard, ways in, prints and merch are shared with the rest of the site (globals.css).
  */
 .board {
   --head: 73px; /* the site header above the board */
@@ -35,15 +35,6 @@
 
 /* Title placard, pinned crooked, with the two ways in held level below it. */
 .corner { position: absolute; z-index: 7; left: var(--edge); top: clamp(20px, 5svh, 52px); width: min(26rem, 38vw); }
-.placard { position: relative; padding: 30px 30px 32px; background: var(--navy); color: #fbf3df; rotate: -2.2deg; box-shadow: 0 2px 3px rgba(20, 12, 0, 0.35), 0 16px 28px -12px rgba(40, 20, 0, 0.55); }
-.placard::before { content: ""; position: absolute; top: 10px; left: 50%; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, var(--sun) 45%, #9c7410); box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.45); }
-.placard .org { color: var(--sun); font-weight: 700; font-size: 1.05rem; }
-.placard h1 { margin-top: 4px; font-size: clamp(2.5rem, 4.4vw, 4.1rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.02em; }
-.placard .lede { margin-top: 16px; font: 400 1.1rem/1.45 var(--font-serif); text-wrap: pretty; }
-.placard .badge { right: -30px; bottom: -22px; rotate: 13deg; }
-.go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 30px; }
-.roam { padding: 9px 14px; background: var(--paper); border: 1px solid rgba(19, 37, 79, 0.45); color: var(--navy); font-weight: 700; }
-.roam:hover { background: #fff; }
 .board :focus-visible { outline-color: var(--navy); outline-offset: 3px; }
 
 /* The folded map, and a snapshot of the front mentor's campus pinned on the open cork below the placard, its name written on it. */
@@ -88,29 +79,6 @@
 .wall.inside { z-index: 3; width: var(--dx); height: calc(var(--lip) + var(--dy)); background: #1a2e5e; clip-path: polygon(0 var(--dy), 100% 0, 100% 100%, 0 100%); }
 .wall.side { z-index: 8; left: calc(var(--cx) + var(--bw) / 2); width: var(--dx); height: calc(var(--lip) + var(--dy)); background: linear-gradient(#253d74, #182b57); clip-path: polygon(0 var(--dy), 100% 0, 100% var(--lip), 0 100%); }
 .wall.front { z-index: 9; background: linear-gradient(#20376d, var(--navy) 40%); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.16), 0 8px 10px -6px rgba(0, 0, 0, 0.6); }
-
-/* Merch: a felt pennant (schools.tsx), tacked at its sleeve, and a domed pinback button. */
-.pennant { display: block; height: auto; overflow: visible; filter: drop-shadow(0 2px 1.5px rgba(20, 12, 0, 0.35)) drop-shadow(0 10px 8px rgba(40, 20, 0, 0.28)); }
-.pennant text { font-family: var(--font-felt), var(--font-sans); }
-.badge {
-  position: absolute;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 68px;
-  aspect-ratio: 1;
-  padding: 9px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.3), transparent 32%), var(--felt);
-  box-shadow: inset 0 0 0 4px var(--felt), inset 0 0 0 5.5px var(--letters), inset 0 -5px 8px rgba(0, 0, 0, 0.25), 0 2px 2px rgba(20, 12, 0, 0.35), 0 6px 10px -2px rgba(40, 20, 0, 0.35);
-  color: var(--letters);
-  font: 800 var(--size, 13px)/1 var(--font-index), var(--font-sans);
-  text-align: center;
-  text-wrap: balance;
-}
-.directory .badge[data-crest] { padding: 13px; background: radial-gradient(circle, #fbf8ee 0 58%, var(--felt) 59%); }
-.badge[data-crest]::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.4), transparent 30%); box-shadow: inset 0 -5px 8px rgba(0, 0, 0, 0.18); }
-.badge img { width: 100%; height: 100%; object-fit: contain; }
 
 .board .print { position: absolute; z-index: 4; left: calc(var(--cx) - var(--w) / 2); bottom: calc(var(--base) + var(--lip) - var(--m)); width: var(--w); padding: var(--p) var(--p) var(--m); transform-origin: 50% 100%; }
 .board .print figcaption { padding-bottom: calc(var(--p) * 1.2); }

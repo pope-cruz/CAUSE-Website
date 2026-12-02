@@ -24,15 +24,15 @@ export function SiteHeader() {
 
   const links = nav.map((item) => (
     <li key={item.href}>
-      <Link href={item.href} onClick={() => setOpen(false)} className="block py-3 font-semibold hover:underline md:py-0">
+      <Link href={item.href} onClick={() => setOpen(false)} className="block py-3 font-semibold md:py-0">
         {item.label}
       </Link>
     </li>
   ));
 
   return (
-    <header className="page relative z-20">
-      <div className="flex items-center justify-between gap-6 border-b border-line py-5">
+    <header className="wood relative z-20 border-b-[7px] border-[#7a4e28]">
+      <div className="page flex h-[66px] items-center justify-between gap-6">
         <Link href="/" className="shrink-0">
           <Wordmark className="h-8 w-auto" />
         </Link>
@@ -42,7 +42,7 @@ export function SiteHeader() {
         <button
           ref={buttonRef}
           type="button"
-          className="font-semibold underline decoration-sky underline-offset-4 md:hidden"
+          className="font-semibold underline decoration-(--sun) decoration-2 underline-offset-4 md:hidden"
           aria-expanded={open}
           aria-controls={menuId}
           onClick={() => setOpen((value) => !value)}
@@ -50,7 +50,7 @@ export function SiteHeader() {
           {open ? "Close" : "Menu"}
         </button>
       </div>
-      <nav id={menuId} aria-label="Primary" hidden={!open} className="absolute inset-x-0 top-full border-b border-line bg-canvas px-4 min-[641px]:px-10 md:hidden">
+      <nav id={menuId} aria-label="Primary" hidden={!open} className="wood absolute inset-x-0 top-full border-b-[7px] border-[#7a4e28] px-4 min-[641px]:px-10 md:hidden">
         <ul className="py-2 text-lg">{links}</ul>
       </nav>
     </header>
