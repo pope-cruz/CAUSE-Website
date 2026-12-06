@@ -16,7 +16,7 @@
   color: var(--navy);
 }
 .directory::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: #d09856 url(/board/cork.jpg); }
-.directory ::selection { background: var(--sun); color: var(--navy); }
+.directory ::selection { background: var(--blue); color: var(--navy); }
 .directory :focus-visible { outline-color: var(--navy); }
 .directory mark { background: none; color: inherit; text-decoration: underline 2px var(--red); text-underline-offset: 4px; }
 .directory a { text-decoration-line: underline; text-decoration-color: var(--red); }
@@ -26,7 +26,7 @@
 .directory h2 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
 .directory h2 span { font-weight: 400; color: var(--muted); margin-left: 0.4em; }
 
-/* Red tacks for paper, a sun-yellow one for the navy placards. */
+/* Coral tacks for paper, a periwinkle one for the navy placards. */
 :is(.mast, .world .stage, .slip, .atlas, .mentor, .note, .none)::before,
 :is(.mast, .mentor[open], .mentor[data-pin="pair"])::after {
   content: "";
@@ -38,7 +38,7 @@
   height: 13px;
   margin-left: -6.5px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff9b92, var(--red) 45%, #7a0d10);
+  background: var(--tack);
   box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.4);
 }
 .directory .mast::before { left: 6%; }
@@ -150,7 +150,7 @@
 .atlas button::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; translate: 0 -0.1em; background: transparent; }
 .atlas .n { margin-left: auto; color: var(--pencil); font-variant-numeric: tabular-nums; }
 .atlas .empty { color: var(--pencil); }
-.atlas button:is(:hover, :focus-visible) { color: var(--red); }
+.atlas button:is(:hover, :focus-visible) { color: var(--red-ink); }
 .atlas [aria-pressed="true"] { font-weight: 700; color: var(--navy); }
 .atlas [aria-pressed="true"]::before { background: var(--red); }
 
@@ -203,7 +203,7 @@
 .directory .group { margin-top: 72px; }
 /* Each section's name on a navy placard, pinned crooked like the one on the board. */
 .group .tag h2 { font: 700 2.5rem/1 var(--font-hand); }
-.group .tag h2 span { color: var(--sun); font-weight: 700; }
+.group .tag h2 span { color: var(--blue); font-weight: 700; }
 .group ~ .group .tag { max-width: 94%; margin-left: 5%; rotate: 1.2deg; }
 .directory .roster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 48px; align-items: start; margin-top: 40px; }
 
@@ -238,7 +238,7 @@
 .mentor .text { display: block; }
 .mentor .frame + .text { margin-left: calc(var(--photo) + 24px); }
 .mentor .who { display: block; font: 700 2.25rem/1 var(--font-hand); color: var(--ink, var(--navy)); text-wrap: balance; overflow-wrap: anywhere; rotate: var(--lean, 0deg); transform-origin: left center; }
-.mentor .founder { display: block; margin-top: 4px; font-weight: 700; color: #a3161c; }
+.mentor .founder { display: block; margin-top: 4px; font-weight: 700; color: var(--red-ink); }
 .mentor .id { display: block; margin-top: 4px; font: 500 1.4rem/1.15 var(--font-hand); color: var(--pencil); }
 .mentor .school { font-weight: 400; }
 .mentor .field { display: block; margin-top: 2px; color: var(--pencil); }
@@ -291,7 +291,7 @@
 .mentor.wait .photo { transform: scale(1.025); }
 /* Coming back from a profile marks where the student left off. */
 .returned :is(.name, .who) { animation: returned 1.6s var(--ease); }
-@keyframes returned { from { color: var(--red); } }
+@keyframes returned { from { color: var(--red-ink); } }
 
 ::view-transition-group(*) { animation-duration: var(--t); animation-timing-function: var(--ease); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }

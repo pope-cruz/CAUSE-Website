@@ -210,22 +210,27 @@ CAUSE Philippines documents. Access to them is restricted to the team.
 
 ## Design
 
-A charcoal page where the mentors' and campuses' photos carry the color. Home
-page sections are full-width bands that alternate between the canvas and the
-slightly lighter surface, each opening with a large heading and its intro side
-by side, then content laid out to suit it (map, columns, quotes, grid); lists are
-separated by quiet rules rather than cards. The sky blue of the CAUSE logo is
-the only accent, used for link underlines, search matches, and focus
-(`src/app/globals.css`):
+The whole site is one corkboard in a walnut frame: honey cork, navy placards
+and ink, cream paper, and the mentors' and campuses' photos. Accents come from
+the CAUSE swatch (`cause-swatch.aco` in the brand Drive folder), chiefly
+periwinkle `#719AED` and coral `#F96565`, set as variables at the top of
+`src/app/globals.css`:
 
-| Token | Hex | Use |
+| Variable | Hex | Use |
 | --- | --- | --- |
-| `canvas` | `#171a20` | Page background |
-| `surface` | `#20242b` | Alternate home page bands, open mentor profile, input fields |
-| `ink` | `#f3efe7` | Text (15.2:1 on canvas) |
-| `muted` | `#b4bac3` | Secondary text (8.9:1) |
-| `line` | `#30353e` | Rules between items |
-| `sky` | `#6dcff6` | Accent from the logo |
+| `--navy` | `#13254f` | Text (5.9:1 on cork, 13.6:1 on paper), placards |
+| `--paper` | `#f8f4ea` | Prints, notes, cards |
+| `--blue` | `#719AED` | Tacks on the placards, the "Find a mentor" button, text selection, highlights on navy |
+| `--blue-pale` | `#C3DFF4` | Map paper (board map, reach map) |
+| `--red` | `#F96565` | Thread, tacks, link underlines, the rule on index cards |
+| `--red-deep` | `#D94949` | Display-size coral text on paper (3.8:1) and lines drawn over a map |
+| `--red-ink` | `#a24242` | Small coral text on paper (5.6:1) |
+
+Periwinkle and coral are about as light as each other and as the cork, so
+neither is used for body text on paper or cork, and coral lines never sit on
+periwinkle. Tacks derive their highlight and shadow from `--red` and `--blue`,
+so changing a variable recolors them. The pennants keep each university's own
+colors (`src/app/mentors/schools.tsx`).
 
 On the home page, motion is limited to the hero's campus crossfade and the reach
 map's lines drawing out once. Everything else that moves is in the directory. While the page first scrolls, the globe
@@ -280,4 +285,5 @@ Before launch, the CAUSE team should confirm:
   approved files into `public/photos/` and list them in `gallery`.
 - **Brand fonts.** The brand kit includes TT Chocolates and Appetite, which are
   commercial fonts and are not copied here. If CAUSE holds web licenses, they
-  can replace Outfit and Source Sans 3 in `src/app/layout.tsx`.
+  can replace Caveat (all text) and Sofia Sans Semi Condensed (pennant and
+  button lettering) in `src/app/layout.tsx`, loaded with `next/font/local`.

@@ -9,7 +9,7 @@ type View = { center: Place; k: number; x: number; y: number; r: number };
 type Mark = { x: number; y: number; pins: Pin[] };
 
 const INK = "#13254f";
-const RED = "#d8232a"; // the selected or hovered campus, as in the stack and the index
+const RED = "#d94949"; // the selected or hovered campus, as in the stack and the index
 const PAPER = "#f6eed8";
 const MERGE = 18; // pins closer than this many pixels draw as one cluster
 // Zoom levels as the globe's radius on screen, so a phone and a desktop frame a campus alike.
@@ -113,7 +113,7 @@ export function mountGlobe(stage: HTMLElement, canvas: HTMLCanvasElement, pins: 
     if (pin && geoDistance(HOME, pin.at) > 0.05) {
       ctx.beginPath();
       path({ type: "LineString", coordinates: [HOME, geoInterpolate(HOME, pin.at)(reach)] });
-      ctx.strokeStyle = "rgba(216, 35, 42, 0.85)";
+      ctx.strokeStyle = "rgba(217, 73, 73, 0.85)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
