@@ -53,8 +53,10 @@ than a list of programs or a sales pitch.
 
 ## Capabilities and Constraints
 
-- Fully static Next.js export: no login, CMS, forms, analytics, or API. Content
-  lives in `src/content/` and changes by commit.
+- Static Next.js export. Mentor profiles live in Supabase: mentors sign in with
+  a code emailed to their roster address and edit their own profile, or make
+  it private, at `/mentors/edit`; the site picks up changes when it rebuilds.
+  Other content lives in `src/content/` and changes by commit. No analytics.
 - Hosted on Vercel; the intended domain causephilippines.org has no DNS yet.
 - Mentor record fields: name, mentor type and founder flag, school, class year,
   majors, expertise, the mentor's own words, intro, universities admitted to,
@@ -79,7 +81,8 @@ than a list of programs or a sales pitch.
 
 ## Evidence on Hand
 
-- `src/content/mentors.json`: 96 mentor records for academic year 2026 to 2027,
+- `supabase/mentors.seed.json`: the 96 mentor records the Supabase table was
+  first filled from, for academic year 2026 to 2027,
   with portraits in `public/mentors/`.
 - `src/content/campuses.json`: campus coordinates and photographs, each with a
   verified open license (public domain, CC0, CC BY, or CC BY-SA) and credit.

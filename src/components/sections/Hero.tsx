@@ -1,17 +1,15 @@
 import Link from "next/link";
 import { Print } from "@/app/mentors/Print";
 import { Badge, school } from "@/app/mentors/schools";
-import campuses from "@/content/campuses.json";
-import mentors from "@/content/mentors.json";
 import { hero } from "@/content/site";
-
-const lead = mentors.find((m) => m.id === hero.mentor)!;
-const campus = campuses.find((c) => c.school === lead.school)!;
-const photo = campus.photo!;
-const schools = new Set(mentors.map((m) => m.school).filter(Boolean)).size;
+import { getMentors, heroLead } from "@/lib/mentors";
 
 /** The opening of the board: the promise on a placard, and one mentor pinned beside it with a snapshot of her campus. */
-export function Hero() {
+export async function Hero() {
+  const mentors = await getMentors();
+  const { mentor: lead, campus, photo, from } = heroLead(mentors);
+  const schools = new Set(mentors.map((m) => m.school).filter(Boolean)).size;
+  const note = [lead.majors.join(" and "), from && `From ${from}`].filter(Boolean);
   return (
     <section id="hero" aria-labelledby="hero-heading" className="page">
       <div className="opening">
@@ -41,9 +39,11 @@ export function Hero() {
             <figcaption>{school(campus.school).short}</figcaption>
           </figure>
           <Print m={lead} large lead to={`/mentors#${lead.id}`} />
-          <p className="note paper" data-hold="tape">
-            {lead.majors.join(" and ")}. From {hero.from}.
-          </p>
+          {note.length ? (
+            <p className="note paper" data-hold="tape">
+              {note.join(". ")}.
+            </p>
+          ) : null}
         </div>
       </div>
       <p className="credit mt-6 text-right">

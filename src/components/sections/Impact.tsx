@@ -1,23 +1,23 @@
 import Link from "next/link";
 import logos from "@/content/logos.json";
-import mentors from "@/content/mentors.json";
 import { collaborations, featuredSchools, gallery, reported, SHOW_UNCONFIRMED_METRICS, universities } from "@/content/site";
+import { getMentors } from "@/lib/mentors";
 import { Section } from "../Section";
 
 // Logos drawn in white, which would vanish on this band.
 const LIGHT = ["Case Western Reserve University"];
 const logo = (name: string) => (LIGHT.includes(name) ? undefined : logos.find((l) => l.name === name));
 const rank = (name: string) => (featuredSchools.includes(name) ? featuredSchools.indexOf(name) : featuredSchools.length);
-const count = (name: string) => mentors.filter((m) => m.school === name).length;
-
-// Every school with a mentor this year, the best known first, then by how many mentors study there.
-const studying = [...new Set(mentors.map((m) => m.school).filter(Boolean))].sort((a, b) => rank(a) - rank(b) || count(b) - count(a));
 const admitted = universities.map((name) => ({ name, logo: logo(name) }));
 const SHOWN = 18;
 // Wide wordmarks drawn shorter and crests taller, so each logo carries about the same weight.
 const size = (width: number) => Math.round(Math.min(64, Math.max(26, 44 * Math.sqrt(3 / (width / 120)))));
 
-export function Impact() {
+export async function Impact() {
+  const mentors = await getMentors();
+  const count = (name: string) => mentors.filter((m) => m.school === name).length;
+  // Every school with a mentor this year, the best known first, then by how many mentors study there.
+  const studying = [...new Set(mentors.map((m) => m.school).filter(Boolean))].sort((a, b) => rank(a) - rank(b) || count(b) - count(a));
   const credited = admitted.flatMap((i) => (i.logo ? [i.logo] : []));
   const orgs = collaborations.map((org) => ({ ...org, logo: logo(org.name) }));
   return (

@@ -1,8 +1,9 @@
 import { geoGraticule10, geoPath } from "d3-geo";
 import type { Metadata } from "next";
 import { Graduate } from "next/font/google";
-import campuses from "@/content/campuses.json";
-import mentors from "@/content/mentors.json";
+import Link from "next/link";
+import allCampuses from "@/content/campuses.json";
+import { getMentors, type Mentor } from "@/lib/mentors";
 import { Board } from "./Board";
 import { Directory } from "./Directory";
 import { HOME, LIGHT, SHADE, land, orthographic } from "./earth";
@@ -22,16 +23,8 @@ const PROGRAM_EMAIL = "causeph@gmail.com";
 // The varsity letters on the pennants; the handwriting comes from the layout.
 const felt = Graduate({ variable: "--font-felt", subsets: ["latin"], weight: "400" });
 
-type Mentor = (typeof mentors)[number];
-type Campus = (typeof campuses)[number];
+type Campus = (typeof allCampuses)[number];
 
-const sections = [
-  { heading: "Regular Mentors", about: "Each is paired with one or more CAUSE mentees for the application cycle.", people: mentors.filter((m) => m.regular) },
-  { heading: "General Mentors", about: "Available to all CAUSE mentees for questions and advice.", people: mentors.filter((m) => !m.regular) },
-];
-
-const counts = new Map<string, number>();
-for (const m of mentors) if (m.school) counts.set(m.school, (counts.get(m.school) ?? 0) + 1);
 const plural = (n: number) => `${n} mentor${n === 1 ? "" : "s"}`;
 
 const Chevron = ({ d }: { d: string }) => (
@@ -99,8 +92,7 @@ function Earth() {
 }
 
 /** A campus: its name slip and a small stack of the corkboard's prints. */
-function CampusPanel({ c }: { c: Campus }) {
-  const people = mentors.filter((m) => m.school === c.school);
+function CampusPanel({ c, people }: { c: Campus; people: Mentor[] }) {
   const arms = crest(c.school);
   const { between } = scatter(c.id);
   const style = { "--slip": between(-2.6, 1.4, "deg") } as React.CSSProperties;
@@ -173,7 +165,7 @@ function Entry({ m }: { m: Mentor }) {
         <span className="frame">
           {m.photo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="photo" src={`/mentors/${m.id}.jpg`} alt="" loading="lazy" />
+            <img className="photo" src={m.photo} alt="" loading="lazy" />
           ) : (
             <span className="blank" aria-hidden="true">
               {initials(m.name)}
@@ -242,10 +234,19 @@ function Entry({ m }: { m: Mentor }) {
   );
 }
 
-export default function MentorsPage() {
+export default async function MentorsPage() {
+  const mentors = await getMentors();
+  const sections = [
+    { heading: "Regular Mentors", about: "Each is paired with one or more CAUSE mentees for the application cycle.", people: mentors.filter((m) => m.regular) },
+    { heading: "General Mentors", about: "Available to all CAUSE mentees for questions and advice.", people: mentors.filter((m) => !m.regular) },
+  ].filter((s) => s.people.length);
+  const counts = new Map<string, number>();
+  for (const m of mentors) if (m.school) counts.set(m.school, (counts.get(m.school) ?? 0) + 1);
+  // Only campuses where a public mentor studies.
+  const campuses = allCampuses.filter((c) => counts.has(c.school));
   return (
     <div className={`directory page ${felt.variable}`} data-view="list">
-      <Board universities={counts.size} />
+      <Board mentors={mentors} universities={counts.size} />
       <header className="mast" id="find">
         <h2>Find a mentor</h2>
         <div className="find">
@@ -331,7 +332,7 @@ export default function MentorsPage() {
             <p className="tally slip">Choose a university on the globe or in the list to see its mentors.</p>
           </section>
           {campuses.map((c) => (
-            <CampusPanel key={c.id} c={c} />
+            <CampusPanel key={c.id} c={c} people={mentors.filter((m) => m.school === c.school)} />
           ))}
         </div>
         <div className="atlas">
@@ -380,7 +381,8 @@ export default function MentorsPage() {
         </button>
       </div>
       <p className="note">
-        Compiled by CAUSE Philippines from mentor applications and past directories. Campus photographs and university crests are
+        Compiled by CAUSE Philippines from mentor applications and past directories. Mentors keep their own profiles up to
+        date: <Link href="/mentors/edit">edit your profile</Link>. Campus photographs and university crests are
         from Wikimedia Commons, credited on each campus page. Questions about the mentorship program go to{" "}
         <a href={`mailto:${PROGRAM_EMAIL}`}>{PROGRAM_EMAIL}</a>.
       </p>

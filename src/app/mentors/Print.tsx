@@ -1,6 +1,4 @@
-import mentors from "@/content/mentors.json";
-
-type Mentor = (typeof mentors)[number];
+import type { Mentor } from "@/lib/mentors";
 
 export const initials = (name: string) =>
   name
@@ -15,13 +13,14 @@ export const initials = (name: string) =>
  * The home page, the corkboard, and the campus stacks use the same print; all open the same profile.
  */
 export function Print({ m, large, lead, to = `#${m.id}`, ...rest }: { m: Mentor; large?: boolean; lead?: boolean; to?: string } & React.HTMLAttributes<HTMLElement>) {
+  const src = large ? (m.portrait ?? m.photo) : m.photo;
   return (
     <figure className="print" data-id={m.id} {...rest}>
       <a className="shot" href={to} data-open tabIndex={-1} aria-hidden="true">
-        {m.photo ? (
+        {src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={`/mentors/${m.id}${large ? "-large" : ""}.jpg`}
+            src={src}
             alt=""
             width={large ? 760 : 480}
             height={large ? 950 : 600}
