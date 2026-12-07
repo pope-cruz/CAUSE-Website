@@ -46,7 +46,7 @@ const Chevron = ({ d }: { d: string }) => (
  */
 const PAPERS = ["cream", "cream", "cream", "white", "manila", "ruled"];
 const INKS = ["#13254f", "#13254f", "#223a96", "#26262c"];
-const PINS = ["#d8232a", "#d8232a", "#d8232a", "#2c62c9", "#f2b51c", "#2f8f5b", "#ece7da"];
+const PINS = ["#f96565", "#f96565", "#f96565", "#719aed", "#305db6", "#fcbddf", "#ece7da"]; // the CAUSE swatch, and a white one
 const SPOTS = [["100%", "100%"], ["97%", "3%"], ["3%", "98%"], ["82%", "104%"]];
 
 function postcard(id: string) {

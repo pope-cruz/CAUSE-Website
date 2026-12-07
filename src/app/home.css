@@ -32,20 +32,20 @@
 .letter p + p { margin-top: 1em; }
 @media (width < 641px) { .letter { padding: 36px 22px 24px; font-size: 1.1rem; } }
 
-/* The reach map, a folded sun-yellow chart with a red thread from home to every campus, and pins at each. */
-.reach { position: relative; max-width: 68rem; background: var(--sun); rotate: -0.6deg; box-shadow: var(--lift); }
+/* The reach map, a folded pale-blue chart with a coral thread from home to every campus, and pins at each. */
+.reach { position: relative; max-width: 68rem; background: var(--blue-pale); rotate: -0.6deg; box-shadow: var(--lift); }
 .reach > a { display: block; }
 .reach::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
     linear-gradient(to right, transparent 32.9%, rgba(19, 37, 79, 0.22) 33.3%, rgba(255, 255, 255, 0.16) 33.7%, transparent 45%, transparent 66.2%, rgba(19, 37, 79, 0.22) 66.6%, rgba(255, 255, 255, 0.16) 67%, transparent 78%),
     linear-gradient(to bottom, transparent 49.5%, rgba(19, 37, 79, 0.2) 50%, rgba(255, 255, 255, 0.14) 50.4%, transparent 62%); }
 .reach::after { content: ""; position: absolute; top: 10px; left: 10px; right: 10px; height: 14px; z-index: 2; pointer-events: none;
-  background: radial-gradient(circle at 7px 7px, #ff9b92, var(--red) 5px, #7a0d10 6px, transparent 7px) left / 14px 14px no-repeat, radial-gradient(circle at 7px 7px, #ff9b92, var(--red) 5px, #7a0d10 6px, transparent 7px) right / 14px 14px no-repeat; }
+  background: radial-gradient(circle at 7px 7px, color-mix(in srgb, var(--red) 40%, white), var(--red) 5px, color-mix(in srgb, var(--red) 45%, black) 6px, transparent 7px) left / 14px 14px no-repeat, radial-gradient(circle at 7px 7px, color-mix(in srgb, var(--red) 40%, white), var(--red) 5px, color-mix(in srgb, var(--red) 45%, black) 6px, transparent 7px) right / 14px 14px no-repeat; }
 .reach svg { filter: drop-shadow(1px 2px 1px rgba(30, 10, 0, 0.3)); }
-.reach .arc { stroke: var(--red); stroke-width: 1.2; stroke-opacity: 0.75; stroke-dasharray: 1; }
+.reach .arc { stroke: var(--red-deep); stroke-width: 1.2; stroke-opacity: 0.75; stroke-dasharray: 1; }
 .reach .thread { stroke-width: 2.6; stroke-opacity: 1; }
-.reach .heads circle { fill: var(--red); stroke: #7a0d10; stroke-width: 1; transform-box: fill-box; transform-origin: center; }
-.reach .home { fill: var(--sun); stroke: var(--navy); stroke-width: 3.5; }
+.reach .heads circle { fill: var(--red-deep); stroke: color-mix(in srgb, var(--red) 45%, black); stroke-width: 1; transform-box: fill-box; transform-origin: center; }
+.reach .home { fill: var(--blue); stroke: var(--navy); stroke-width: 3.5; }
 /* The lead mentor's name on a paper tag at her campus, under a red tack. */
 .reach .pinned { position: absolute; z-index: 3; translate: -80% 14px; padding: 5px 11px 7px; background: var(--paper); color: var(--navy); font: 700 1.35rem/1.05 var(--font-hand); white-space: nowrap; text-decoration: underline 1.5px var(--red); text-underline-offset: 3px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); rotate: -1.6deg; }
 .reach .pinned:hover { background: #fff; }
@@ -70,7 +70,7 @@
 /* How mentorship works: a heading on a taped slip, then the four steps on tags, numbered in red pen. */
 .jot { display: inline-block; padding: 22px 22px 10px; font: 700 2.2rem/1 var(--font-hand); color: var(--navy); --tilt: -1deg; }
 .step { padding: 34px 22px 22px; }
-.step .numeral { display: block; margin-bottom: 6px; font: 700 3.6rem/0.9 var(--font-hand); color: var(--red); }
+.step .numeral { display: block; margin-bottom: 6px; font: 700 3.6rem/0.9 var(--font-hand); color: var(--red-deep); }
 
 /* Mentors' own words, written on postcards, with their print taped to the corner. */
 .voice { display: flex; flex-direction: column; padding: 38px 28px 24px; }
@@ -96,7 +96,7 @@
 /* The admissions letter and the ruled card of where mentors study. */
 .logo { height: var(--h); }
 @media (width < 641px) { .logo { height: calc(var(--h) * 0.7); } }
-#impact .tally { font: 700 1.5rem/1 var(--font-hand); color: var(--red); }
+#impact .tally { font: 700 1.5rem/1 var(--font-hand); color: var(--red-deep); }
 
 /* Postcards from two campuses, one for each way in. */
 .postcard { padding: 14px 14px 22px; }

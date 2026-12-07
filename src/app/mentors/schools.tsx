@@ -61,7 +61,7 @@ const SCHOOLS: Record<string, [short: string, felt?: string, letters?: string]> 
 };
 
 export function school(name: string) {
-  const [short = name, felt = "#13254f", letters = "#f6c443"] = SCHOOLS[name] ?? [];
+  const [short = name, felt = "#13254f", letters = "#719aed"] = SCHOOLS[name] ?? [];
   return { short, felt, letters };
 }
 
@@ -111,8 +111,8 @@ export function Pennant({ name, className }: { name: string; className?: string 
       ) : null}
       {[16, 84].map((y) => (
         <g key={y}>
-          <circle cx="15" cy={y} r="6.5" fill="#d8232a" />
-          <circle cx="13" cy={y - 2} r="2.2" fill="#ff9b92" />
+          <circle cx="15" cy={y} r="6.5" fill="#f96565" />
+          <circle cx="13" cy={y - 2} r="2.2" fill="#fdc1c1" />
         </g>
       ))}
     </svg>

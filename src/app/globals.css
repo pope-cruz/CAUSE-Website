@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 /*
- * The whole site is one corkboard in a walnut frame: honey cork, navy ink and placards, cream paper,
- * sun-yellow paper, red thread and tacks. Text set straight on the cork is navy (5.9:1); grey pencil only on paper.
+ * The whole site is one corkboard in a walnut frame: honey cork, navy ink and placards, cream paper, and the CAUSE
+ * swatch's periwinkle and coral for tacks, highlights, thread and rules. Text set straight on the cork is navy (5.9:1);
+ * grey pencil only on paper. Periwinkle and coral are too light to be read as text on paper or cork: text that needs
+ * them uses --red-ink, or --red-deep at display sizes; lines over a map use --red-deep.
  * Everything is written by hand in Caveat; only the merch (pennants, buttons) keeps its printed lettering.
  */
 @theme {
@@ -25,8 +27,12 @@
   @media (width >= 641px) { --gutter: 40px; }
   @media (width >= 1280px) { --gutter: 56px; }
   --navy: #13254f;
-  --sun: #f6c443;
-  --red: #d8232a;
+  /* The CAUSE swatch (cause-swatch.aco in the brand Drive folder). */
+  --blue: #719aed; /* periwinkle: tacks on the placards, highlights, selection; navy on it reads 5.4:1 */
+  --blue-pale: #c3dff4; /* map paper, so coral thread still shows on it */
+  --red: #f96565; /* coral: thread, tacks, underlines, rules */
+  --red-deep: #d94949; /* coral for display-size text on paper (3.8:1) and lines over a map */
+  --red-ink: #a24242; /* coral darkened for small text on paper (5.6:1) */
   --paper: #f8f4ea;
   --card: #f2e9d0; /* index cards, older than the prints */
   --cream: #fbf3df; /* ink on navy */
@@ -34,8 +40,8 @@
   --rule: rgba(52, 98, 160, 0.22); /* an index card's blue lines */
   --walnut: #4a2d17;
   --lift: 0 1px 2px rgba(20, 12, 0, 0.3), 0 12px 24px -10px rgba(40, 20, 0, 0.55);
-  --tack: radial-gradient(circle at 35% 30%, #ff9b92, var(--red) 45%, #7a0d10);
-  --brass: radial-gradient(circle at 35% 30%, #fff3c4, var(--sun) 45%, #9c7410);
+  --tack: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--red) 40%, white), var(--red) 45%, color-mix(in srgb, var(--red) 45%, black));
+  --brass: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--blue) 30%, white), var(--blue) 45%, color-mix(in srgb, var(--blue) 45%, black));
   /* Masking tape: translucent, a little warm, torn at both ends. */
   --tape: linear-gradient(rgba(255, 255, 255, 0.3), rgba(120, 90, 40, 0.08)), rgba(232, 220, 186, 0.84);
   --torn: polygon(2% 0, 98% 0, 100% 16%, 97% 32%, 100% 48%, 97% 64%, 100% 80%, 98% 100%, 2% 100%, 0 84%, 3% 68%, 0 52%, 3% 36%, 0 20%);
@@ -49,14 +55,14 @@ body {
   /* Caveat's lowercase is small for its size: scale it to Sofia's x-height so text reads at the size it is set. A `font:` shorthand resets this, which keeps the display-size handwriting as drawn. */
   font-size-adjust: 0.47;
 }
-::selection { background: var(--sun); color: var(--navy); }
+::selection { background: var(--blue); color: var(--navy); }
 :focus-visible { outline: 2px solid var(--navy); outline-offset: 4px; }
 a { text-decoration-color: var(--red); text-underline-offset: 4px; }
 
 /* The walnut frame: the header along the top of the board, the footer along the bottom, and the ledge between. */
 .wood { background: var(--walnut); color: #f6ead2; }
 .wood :focus-visible { outline-color: #f6ead2; }
-.wood a:hover { text-decoration: underline 2px var(--sun); text-underline-offset: 5px; }
+.wood a:hover { text-decoration: underline 2px var(--blue); text-underline-offset: 5px; }
 
 /* Link with a red underline that thickens on hover. */
 .more { display: inline-flex; position: relative; padding-bottom: 4px; font-weight: 700; }
@@ -77,24 +83,24 @@ a { text-decoration-color: var(--red); text-underline-offset: 4px; }
 .index > h3 { height: 45px; font: 700 clamp(1.45rem, 6vw, 2rem)/45px var(--font-hand); color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .index p, .index li { line-height: 30px; }
 
-/* A navy placard, pinned crooked with a sun-yellow tack: the board's title, and each section's name. */
+/* A navy placard, pinned crooked with a periwinkle tack: the board's title, and each section's name. */
 .placard, .sign { position: relative; background: var(--navy); color: var(--cream); box-shadow: 0 2px 3px rgba(20, 12, 0, 0.35), 0 16px 28px -12px rgba(40, 20, 0, 0.55); }
 .placard::before, .sign::before { content: ""; position: absolute; top: 10px; left: 50%; width: 15px; height: 15px; margin-left: -7px; border-radius: 50%; background: var(--brass); box-shadow: 1px 3px 3px rgba(0, 0, 0, 0.45); }
 .placard { padding: 30px 30px 32px; rotate: -2.2deg; }
-.placard .org { color: var(--sun); font-weight: 700; font-size: 1.05rem; }
+.placard .org { color: var(--blue); font-weight: 700; font-size: 1.05rem; }
 .placard h1 { margin-top: 4px; font-size: clamp(2.5rem, 4.4vw, 4.1rem); font-weight: 700; line-height: 0.95; text-wrap: balance; }
 .placard .lede { margin-top: 16px; font-size: 1.1rem; line-height: 1.4; text-wrap: pretty; }
 .placard .badge { right: -30px; bottom: -22px; rotate: 13deg; }
 .sign { display: inline-block; max-width: min(100%, 42rem); padding: 30px 28px 20px; rotate: var(--tilt, -1.4deg); }
 .sign h2 { font: 700 clamp(2.1rem, 3.2vw, 2.75rem)/1.02 var(--font-hand); text-wrap: balance; }
-.sign h2 span { color: var(--sun); }
+.sign h2 span { color: var(--blue); }
 .sign .about { margin-top: 8px; max-width: 34em; font-size: 1.1rem; line-height: 1.4; color: #e9dfc6; text-wrap: pretty; }
 .sign .about small { display: block; margin-top: 6px; font-size: 0.9rem; }
 
-/* The ways in: sun-yellow paper with navy ink and a red underline, and a plain paper one beside it. */
+/* The ways in: periwinkle paper with navy ink and a coral underline, and a plain paper one beside it. */
 .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 30px; }
-.seek { display: inline-block; padding: 13px 24px; background: var(--sun); border: 2px solid var(--navy); color: var(--navy); font-size: 1.25rem; font-weight: 800; text-decoration: underline 2px var(--red); text-underline-offset: 5px; }
-.seek:hover { background: #ffd866; }
+.seek { display: inline-block; padding: 13px 24px; background: var(--blue); border: 2px solid var(--navy); color: var(--navy); font-size: 1.25rem; font-weight: 800; text-decoration: underline 2px var(--red); text-underline-offset: 5px; }
+.seek:hover { background: color-mix(in srgb, var(--blue) 75%, white); }
 .roam { display: inline-block; padding: 9px 14px; background: var(--paper); border: 1px solid rgba(19, 37, 79, 0.45); color: var(--navy); font-weight: 700; text-decoration: none; }
 .roam:hover { background: #fff; }
 
