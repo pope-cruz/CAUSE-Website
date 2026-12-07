@@ -2,33 +2,32 @@ import { geoDistance } from "d3-geo";
 import Link from "next/link";
 import { HOME, type Place } from "@/app/mentors/earth";
 import campuses from "@/content/campuses.json";
-import mentors from "@/content/mentors.json";
-import { hero } from "@/content/site";
+import { getMentors, heroLead } from "@/lib/mentors";
 import { DrawIn } from "./DrawIn";
 import { frame, projection, viewBox } from "./reach";
 
-const count = new Map<string, number>();
-for (const m of mentors) if (m.school) count.set(m.school, (count.get(m.school) ?? 0) + 1);
-
-const places = campuses
-  .map((c) => ({ school: c.school, at: [c.lon, c.lat] as Place, mentors: count.get(c.school) ?? 0 }))
-  .filter((p) => p.mentors)
-  .map((p) => ({ ...p, abroad: geoDistance(HOME, p.at) > 0.12 }))
-  .sort((a, b) => geoDistance(HOME, a.at) - geoDistance(HOME, b.at));
-const abroad = places.filter((p) => p.abroad).length;
 const home = projection(HOME)!;
 // A string pinned at both ends runs straight across the paper.
 const thread = (at: Place) => `M${home.map(Math.round)}L${projection(at)!.map(Math.round)}`;
 
-// The home page's lead mentor gets the heavier thread to her campus, and her name pinned there.
-const lead = mentors.find((m) => m.id === hero.mentor)!;
-const leadCampus = campuses.find((c) => c.school === lead.school)!;
-const leadAt: Place = [leadCampus.lon, leadCampus.lat];
-const [lx, ly] = projection(leadAt)!;
-const spot = { left: `${(((lx - frame.x) / frame.w) * 100).toFixed(2)}%`, top: `${(((ly - frame.y) / frame.h) * 100).toFixed(2)}%` };
-
 /** A folded map pinned to the board, with a red thread from home to every campus where a mentor studies. */
-export function ReachMap() {
+export async function ReachMap() {
+  const mentors = await getMentors();
+  const count = new Map<string, number>();
+  for (const m of mentors) if (m.school) count.set(m.school, (count.get(m.school) ?? 0) + 1);
+
+  const places = campuses
+    .map((c) => ({ school: c.school, at: [c.lon, c.lat] as Place, mentors: count.get(c.school) ?? 0 }))
+    .filter((p) => p.mentors)
+    .map((p) => ({ ...p, abroad: geoDistance(HOME, p.at) > 0.12 }))
+    .sort((a, b) => geoDistance(HOME, a.at) - geoDistance(HOME, b.at));
+  const abroad = places.filter((p) => p.abroad).length;
+
+  // The home page's lead mentor gets the heavier thread to her campus, and her name pinned there.
+  const { mentor: lead, campus: leadCampus } = heroLead(mentors);
+  const leadAt: Place = [leadCampus.lon, leadCampus.lat];
+  const [lx, ly] = projection(leadAt)!;
+  const spot = { left: `${(((lx - frame.x) / frame.w) * 100).toFixed(2)}%`, top: `${(((ly - frame.y) / frame.h) * 100).toFixed(2)}%` };
   return (
     <figure className="atlas-map">
       <DrawIn className="reach">

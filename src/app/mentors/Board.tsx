@@ -1,6 +1,6 @@
 import { geoGraticule10, geoNaturalEarth1, geoPath } from "d3-geo";
 import campuses from "@/content/campuses.json";
-import mentors from "@/content/mentors.json";
+import { pick, standIns, type Mentor } from "@/lib/mentors";
 import { land } from "./earth";
 import { Print } from "./Print";
 import { scatter } from "./scatter";
@@ -8,9 +8,10 @@ import { Badge, Pennant, school } from "./schools";
 import { Sequence } from "./Sequence";
 
 // The prints in the box, front first; scripts/build_directory_site.py exports a -large portrait for each.
+// A mentor who has made their profile private, or moved to a campus not on the map, is left out.
 const PRINTS = ["carl-audric-guia", "matt-angelo-sareno", "aryenne-ysabelle-rodrigo", "miguel-concha"];
 // Pennants on the cork, each from a university where CAUSE mentors study.
-const PENNANTS = ["Harvard University", "Yale University", "Princeton University", "Stanford University"].filter((s) => mentors.some((m) => m.school === s));
+const PENNANTS = ["Harvard University", "Yale University", "Princeton University", "Stanford University"];
 
 // A Pacific map from the Philippines to New England, drawn once at build time.
 const [W, H] = [600, 400];
@@ -26,8 +27,11 @@ const Chevron = ({ d }: { d: string }) => (
   </svg>
 );
 
-export function Board({ universities }: { universities: number }) {
-  const prints = PRINTS.map((id) => mentors.find((m) => m.id === id)!);
+export function Board({ mentors, universities }: { mentors: Mentor[]; universities: number }) {
+  const pennants = PENNANTS.filter((s) => mentors.some((m) => m.school === s));
+  const fits = (m: Mentor) => Boolean(m.photo && campuses.some((c) => c.school === m.school));
+  const chosen = pick(mentors, PRINTS).filter(fits);
+  const prints = chosen.length ? chosen : standIns(mentors, fits).slice(0, PRINTS.length);
   const places = [...new Set(prints.map((m) => m.school))].map((school) => {
     const c = campuses.find((x) => x.school === school)!;
     const [x, y] = projection([c.lon, c.lat])!;
@@ -67,7 +71,7 @@ export function Board({ universities }: { universities: number }) {
           ) : null,
         )}
         <div className="pennants">
-          {PENNANTS.map((name) => (
+          {pennants.map((name) => (
             <Pennant key={name} name={name} />
           ))}
         </div>
