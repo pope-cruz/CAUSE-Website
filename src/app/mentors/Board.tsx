@@ -29,9 +29,12 @@ const Chevron = ({ d }: { d: string }) => (
 
 export function Board({ mentors, universities }: { mentors: Mentor[]; universities: number }) {
   const pennants = PENNANTS.filter((s) => mentors.some((m) => m.school === s));
-  const fits = (m: Mentor) => Boolean(m.photo && campuses.some((c) => c.school === m.school));
-  const chosen = pick(mentors, PRINTS).filter(fits);
-  const prints = chosen.length ? chosen : standIns(mentors, fits).slice(0, PRINTS.length);
+  const onMap = (m: Mentor) => campuses.some((c) => c.school === m.school);
+  const chosen = pick(mentors, PRINTS).filter((m) => m.photo && onMap(m));
+  const withPortrait = standIns(mentors, onMap);
+  // The print component can show initials when no listed mentor has a portrait.
+  const prints = (chosen.length ? chosen : withPortrait.length ? withPortrait : mentors.filter(onMap)).slice(0, PRINTS.length);
+  const first = prints[0];
   const places = [...new Set(prints.map((m) => m.school))].map((school) => {
     const c = campuses.find((x) => x.school === school)!;
     const [x, y] = projection([c.lon, c.lat])!;
@@ -55,15 +58,17 @@ export function Board({ mentors, universities }: { mentors: Mentor[]; universiti
             <a className="seek" href="#find">
               Find a mentor
             </a>
-            <button type="button" className="roam" data-campus={campus(prints[0].school)}>
-              Explore campuses
-            </button>
+            {first && (
+              <button type="button" className="roam" data-campus={campus(first.school)}>
+                Explore campuses
+              </button>
+            )}
           </p>
         </div>
 
         {places.map((p) =>
           p.photo ? (
-            <figure key={p.id} className={p.school === prints[0].school ? "snap on" : "snap"} data-school={p.school} aria-hidden="true" style={{ "--turn": scatter(p.id).between(-6, 3, "deg") } as React.CSSProperties}>
+            <figure key={p.id} className={p.school === first?.school ? "snap on" : "snap"} data-school={p.school} aria-hidden="true" style={{ "--turn": scatter(p.id).between(-6, 3, "deg") } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/campuses/${p.id}.jpg`} alt="" loading="lazy" decoding="async" />
               <figcaption>{school(p.school).short}</figcaption>
@@ -110,21 +115,21 @@ export function Board({ mentors, universities }: { mentors: Mentor[]; universiti
         </svg>
 
         <div className="ledge">
-          <p className="turn">
+          <p className="turn" hidden={!first}>
             <button type="button" aria-label="Previous mentor" disabled>
               <Chevron d="M15 5l-7 7 7 7" />
             </button>
             <span className="count" aria-live="polite">
-              1 of {prints.length}
+              {first ? 1 : 0} of {prints.length}
             </span>
-            <button type="button" aria-label="Next mentor">
+            <button type="button" aria-label="Next mentor" disabled={prints.length < 2}>
               <Chevron d="M9 5l7 7-7 7" />
             </button>
           </p>
           <p className="credit">
             {places.map((p) =>
               p.photo ? (
-                <span key={p.id} className={p.school === prints[0].school ? "on" : undefined} data-school={p.school}>
+                <span key={p.id} className={p.school === first?.school ? "on" : undefined} data-school={p.school}>
                   {p.school}. Photo: <a href={p.photo.url}>{p.photo.artist}</a>, {p.photo.license}
                 </span>
               ) : null,
@@ -132,7 +137,7 @@ export function Board({ mentors, universities }: { mentors: Mentor[]; universiti
           </p>
         </div>
       </div>
-      <Sequence />
+      {first && <Sequence />}
     </section>
   );
 }

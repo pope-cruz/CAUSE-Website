@@ -192,16 +192,22 @@ the `mentor-photos` storage bucket at 760 by 950 and replace the one in
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The project's publishable (or legacy anon) key |
 
 Both are public by design. Copy [`.env.example`](.env.example) to `.env.local`
-for local work. Without them the site builds from
-[`supabase/mentors.seed.json`](supabase/mentors.seed.json), the data the table
-was first filled from, and `/mentors/edit` says editing isn't switched on.
+for local work. Without them a local or preview build uses fictional profiles
+from [`supabase/mentors.seed.json`](supabase/mentors.seed.json), and
+`/mentors/edit` says editing isn't switched on. Vercel Production requires
+both variables and fails the build if either is missing, rather than publishing
+sample profiles. On other production build hosts set
+`REQUIRE_MENTOR_SUPABASE=1` before running the build.
 
 ### Setting up the hosted project (once)
 
 1. Create a Supabase project, then run
    [`supabase/migrations/20261207000000_mentors.sql`](supabase/migrations/20261207000000_mentors.sql)
-   and then [`supabase/seed.sql`](supabase/seed.sql) in the SQL editor (or
-   `npx supabase link` and `npx supabase db push`, then the seed).
+   in the SQL editor (or `npx supabase link` and `npx supabase db push` without
+   seeds). If setting up a new hosted database, import the team-approved roster
+   from private storage directly into Supabase. Never commit the roster, an
+   import script that embeds it, or a database export. Do not run the sample
+   seed against a hosted database.
 2. **Authentication > Hooks:** add a *Before User Created* hook, type
    Postgres, function `public.hook_mentors_only`.
 3. **Authentication > Emails:** in both *Confirm signup* and *Magic Link*, set
@@ -211,8 +217,10 @@ was first filled from, and `/mentors/edit` says editing isn't switched on.
    only a few emails an hour; add custom SMTP (Authentication > Emails > SMTP
    settings) before inviting every mentor.
 4. **Authentication > URL Configuration:** set the site URL to the live site.
-5. In Vercel, set the two variables above for Production and Preview, and
-   redeploy.
+5. Before merging a build that requires Supabase, make sure Vercel Production
+   has the two variables above and that a staging build against an approved
+   dataset renders the directory. Use a separate Supabase project or fictional
+   fixtures for previews.
 6. **Publish edits automatically:** create a Deploy Hook in Vercel (Project
    Settings > Git > Deploy Hooks, branch `main`), then in Supabase add a
    Database Webhook (Integrations > Database Webhooks) on `public.mentors`
@@ -223,11 +231,20 @@ was first filled from, and `/mentors/edit` says editing isn't switched on.
 ### Local development with Supabase
 
 With Docker running, `npx supabase start` runs the whole stack with the
-migration, seed, hook, and email templates from `supabase/`. Codes arrive in
+migration, fictional seed, hook, and email templates from `supabase/`. Try a
+sample address such as `sample-mentor-01@example.test`. Codes arrive in
 the local mail viewer at http://127.0.0.1:54324. Put the printed API URL and
 publishable key in `.env.local`. After changing
 `supabase/mentors.seed.json`, run `node scripts/seed-sql.mjs` to regenerate
 `supabase/seed.sql`.
+
+### What the Private toggle covers
+
+A private profile is excluded from the next successful site rebuild. It does
+not remove previously published copies, historical Git snapshots, or standalone
+portrait files. Treat removal of any such copies as a separate review with the
+CAUSE team. Before inviting mentors, verify on a consenting test account that
+saving Private triggers a rebuild and the profile is absent when signed out.
 
 ## Guides
 
