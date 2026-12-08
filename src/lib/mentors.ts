@@ -47,8 +47,8 @@ function toMentor({ photo, photo_updated_at, ...m }: Row): Mentor {
 
 /**
  * Every public mentor, by name. Read from Supabase at build time (and on each request in `next dev`), so a
- * profile a mentor has made private is left out of every page. Without Supabase settings the build uses the
- * seed file the database was filled from, so the site still builds before the project is set up.
+ * profile a mentor has made private is left out of every page. Local and preview builds without Supabase
+ * can use fictional profiles; production must read from Supabase.
  */
 export const getMentors = cache(async (): Promise<Mentor[]> => {
   let rows: Row[];
@@ -60,7 +60,10 @@ export const getMentors = cache(async (): Promise<Mentor[]> => {
     if (error) throw new Error(`Could not read mentors from Supabase: ${error.message}`);
     rows = data;
   } else {
-    console.warn("NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is not set: using supabase/mentors.seed.json.");
+    if (process.env.VERCEL_ENV === "production" || process.env.REQUIRE_MENTOR_SUPABASE === "1") {
+      throw new Error("Production mentor builds require NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.");
+    }
+    console.warn("Supabase is not configured: using fictional mentor profiles for this build.");
     rows = seed;
   }
   return rows.map(toMentor).sort((a, b) => a.name.localeCompare(b.name));
@@ -75,13 +78,14 @@ export const standIns = (mentors: Mentor[], fits: (m: Mentor) => boolean = () =>
 
 /**
  * The mentor the home page leads with: `hero.mentor`, or, if they have made their profile private, a public mentor
- * with a photo and a photographed campus. `from` is the hometown, known only for `hero.mentor`.
+ * with a photographed campus, preferably one with a portrait. `from` is the hometown, known only for `hero.mentor`.
  */
 export function heroLead(mentors: Mentor[]) {
   const campusOf = (m: Mentor) => campuses.find((c) => c.school === m.school && c.photo);
   const fits = (m: Mentor) => Boolean(m.photo && campusOf(m));
-  const mentor = pick(mentors, [hero.mentor]).find(fits) ?? standIns(mentors, fits)[0];
-  if (!mentor) throw new Error("No public mentor has a photo and a photographed campus to lead the home page.");
+  const mentor = pick(mentors, [hero.mentor]).find(fits) ?? standIns(mentors, fits)[0]
+    ?? mentors.find((m) => campusOf(m));
+  if (!mentor) throw new Error("No public mentor has a photographed campus to lead the home page.");
   const campus = campusOf(mentor)!;
   return { mentor, campus, photo: campus.photo!, from: mentor.id === hero.mentor ? hero.from : null };
 }
