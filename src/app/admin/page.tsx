@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import "./editor.css";
 
 const labels = {
@@ -28,6 +29,45 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 export default function Admin() {
+  const [portrait, setPortrait] = useState("");
+  const [processing, setProcessing] = useState(false);
+  async function choosePhoto(file: File) {
+    setProcessing(true);
+    setMessage("");
+    setPortrait("");
+    try {
+      if (file.size > 15 * 1024 * 1024) {
+        throw Error("Choose an image under 15 MB.");
+      }
+      const image = await createImageBitmap(file);
+      const canvas = Object.assign(document.createElement("canvas"), {
+        width: 760,
+        height: 950,
+      });
+      const ctx = canvas.getContext("2d")!;
+      const w = Math.min(image.width, image.height * 0.8), h = w / 0.8;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, 760, 950);
+      ctx.drawImage(
+        image,
+        (image.width - w) / 2,
+        (image.height - h) / 2,
+        w,
+        h,
+        0,
+        0,
+        760,
+        950,
+      );
+      image.close();
+      setPortrait(canvas.toDataURL("image/jpeg", 0.89));
+      setDirty(true);
+    } catch {
+      setMessage("Choose a readable JPEG, PNG or WebP under 15 MB.");
+    } finally {
+      setProcessing(false);
+    }
+  }
   const password = useRef("");
   const [people, setPeople] = useState<Profile[] | null>(null);
   const [query, setQuery] = useState("");
@@ -36,6 +76,13 @@ export default function Admin() {
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState("");
   const current = people?.find((p) => p.id === id);
+  const preview = portrait ||
+    (current?.photo_updated_at
+      ? url + "/storage/v1/object/public/mentor-photos/" + id + ".jpg?v=" +
+        encodeURIComponent(String(current.photo_updated_at))
+      : current?.photo
+      ? "/mentors/" + id + ".jpg"
+      : "");
   const matches = people?.filter((p) =>
     [p.name, p.school, p.id].join(" ").toLowerCase().includes(
       query.trim().toLowerCase(),
@@ -43,6 +90,7 @@ export default function Admin() {
   );
 
   async function submit(form: FormData) {
+    if (processing || busy) return;
     setBusy(true);
     setMessage("");
     try {
@@ -62,7 +110,11 @@ export default function Admin() {
       const response = await fetch(url + "/functions/v1/officer", {
         method: "POST",
         headers: { apikey: key, "Content-Type": "application/json" },
-        body: JSON.stringify({ password: password.current, row }),
+        body: JSON.stringify({
+          password: password.current,
+          row,
+          portrait: portrait || undefined,
+        }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -70,6 +122,10 @@ export default function Admin() {
       }
       if (!row) setPeople(data);
       else {
+        if (
+          portrait && data[0]?.photo_updated_at === current?.photo_updated_at
+        ) throw Error("Photo upload unavailable. Reload and retry.");
+        setPortrait("");
         setPeople((list) => list!.map((p) => p.id === id ? data[0] : p));
         setDirty(false);
         setMessage("Saved. Public changes appear after the next site build.");
@@ -84,6 +140,7 @@ export default function Admin() {
 
   function select(next: string) {
     if (dirty && !confirm("Discard unsaved changes?")) return false;
+    setPortrait("");
     setId(next);
     setDirty(false);
     setMessage("");
@@ -109,13 +166,13 @@ export default function Admin() {
                 required
               />
             </label>
-            <button disabled={busy}>Unlock editor</button>
+            <button disabled={busy || processing}>Unlock editor</button>
           </form>
         )
         : (
           <>
             <button
-              disabled={busy}
+              disabled={busy || processing}
               onClick={() => {
                 if (select("")) {
                   password.current = "";
@@ -129,14 +186,14 @@ export default function Admin() {
             <label>
               Search by name or university<input
                 type="search"
-                disabled={busy}
+                disabled={busy || processing}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
             <label>
               Mentor<select
-                disabled={busy}
+                disabled={busy || processing}
                 value={id}
                 onChange={(e) => select(e.target.value)}
               >
@@ -161,8 +218,41 @@ export default function Admin() {
                   submit(new FormData(e.currentTarget));
                 }}
               >
-                <fieldset disabled={busy}>
+                <fieldset disabled={busy || processing}>
                   <legend>{current.name}</legend>
+                  {preview && (
+                    <Image
+                      unoptimized
+                      width={152}
+                      height={190}
+                      src={preview}
+                      alt="Portrait preview"
+                    />
+                  )}
+                  <label>
+                    Change photo<input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (file) void choosePhoto(file);
+                      }}
+                    />
+                  </label>
+                  <small>
+                    Center crop · JPEG, PNG or WebP up to 15 MB. Uploaded
+                    portraits have public URLs, even for private profiles.
+                  </small>
+                  {portrait && (
+                    <div>
+                      <button type="button" onClick={() => setPortrait("")}>
+                        Undo photo change
+                      </button>{" "}
+                      <button type="submit">Save profile and photo</button>
+                    </div>
+                  )}
                   {Object.entries(labels).map(([field, label]) => {
                     const v = current[field];
                     return (

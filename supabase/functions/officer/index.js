@@ -4,7 +4,8 @@ const digest = (value) => createHash("sha256").update(value).digest();
 const fields =
   "name,regular,founder,roles,search,login_email,is_public,school,class,majors,expertise,words,intro,admitted,email,facebook"
     .split(",");
-const columns = ["id", "updated_at", ...fields].join(",");
+const columns = ["id", "updated_at", "photo", "photo_updated_at", ...fields]
+  .join(",");
 
 const failures = new Map();
 export async function handle(request, env = Deno.env, send = fetch) {
@@ -37,7 +38,7 @@ export async function handle(request, env = Deno.env, send = fetch) {
     return reply("Editor not configured", 503);
   }
   try {
-    const { password, row } = await request.json();
+    const { password, row, portrait } = await request.json();
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0] ||
       "unknown";
     const now = Date.now(),
@@ -72,6 +73,41 @@ export async function handle(request, env = Deno.env, send = fetch) {
       target.searchParams.set("id", "eq." + row.id);
       target.searchParams.set("updated_at", "eq." + row.updated_at);
       const changes = Object.fromEntries(fields.map((k) => [k, row[k]]));
+      if (portrait !== undefined) {
+        const prefix = "data:image/jpeg;base64,";
+        if (
+          typeof portrait !== "string" || !portrait.startsWith(prefix) ||
+          portrait.length > 2800000
+        ) return reply("Invalid JPEG", 400);
+        const bytes = Uint8Array.from(
+          atob(portrait.slice(prefix.length)),
+          (ch) => ch.charCodeAt(0),
+        );
+        if (
+          bytes.length > 2097152 || bytes[0] !== 255 || bytes[1] !== 216 ||
+          bytes[2] !== 255 || bytes.at(-2) !== 255 || bytes.at(-1) !== 217
+        ) return reply("Invalid JPEG", 400);
+        const check = await send(target, { headers: options.headers });
+        if (!check.ok || !(await check.json()).length) {
+          return reply("Reload this profile before uploading.", 409);
+        }
+        const upload = await send(
+          new URL("/storage/v1/object/mentor-photos/" + row.id + ".jpg", url),
+          {
+            method: "POST",
+            headers: {
+              apikey: key,
+              Authorization: "Bearer " + key,
+              "Content-Type": "image/jpeg",
+              "x-upsert": "true",
+              "cache-control": "max-age=0",
+            },
+            body: bytes,
+          },
+        );
+        if (!upload.ok) return reply("Photo upload failed. Please retry.", 502);
+        changes.photo_updated_at = new Date().toISOString();
+      }
       options.method = "PATCH";
       options.body = JSON.stringify(changes);
     } else target.searchParams.set("order", "name.asc");

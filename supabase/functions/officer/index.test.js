@@ -61,3 +61,41 @@ Deno.test("production and alias preflight", async () => {
     assert.equal(res.headers.get("Access-Control-Allow-Origin"), origin);
   }
 });
+
+Deno.test("only upload for a matching profile and mark the portrait updated", async () => {
+  const env = {
+    get: (k) => k === "SUPABASE_URL" ? "https://example.org" : "test",
+  };
+  const row = { id: "ada", updated_at: "2026-12-01", name: "Ada" };
+  let calls = 0;
+  const run = (portrait, stale = false) =>
+    handle(
+      new Request("https://example.org", {
+        method: "POST",
+        body: JSON.stringify({ password: "test", row, portrait }),
+      }),
+      env,
+      async (url, opts) => {
+        calls++;
+        if (!opts.method) return Response.json(stale ? [] : [row]);
+        if (opts.method === "POST") {
+          assert.equal(
+            url.pathname,
+            "/storage/v1/object/mentor-photos/ada.jpg",
+          );
+          assert.equal(opts.headers["x-upsert"], "true");
+          return Response.json({});
+        }
+        assert.ok(JSON.parse(opts.body).photo_updated_at);
+        return Response.json([row]);
+      },
+    );
+  const jpeg = "data:image/jpeg;base64," +
+    btoa(String.fromCharCode(255, 216, 255, 255, 217));
+  assert.equal((await run("bad")).status, 400);
+  assert.equal(calls, 0);
+  assert.equal((await run(jpeg, true)).status, 409);
+  assert.equal(calls, 1);
+  assert.equal((await run(jpeg)).status, 200);
+  assert.equal(calls, 4);
+});
