@@ -2,7 +2,7 @@ import { handle } from "./index.js";
 import assert from "node:assert/strict";
 
 Deno.test("shared password and scoped writes", async () => {
-  const password = crypto.randomUUID();
+  const password = crypto.randomUUID().slice(0, 16);
   const env = {
     get: (k) =>
       ({

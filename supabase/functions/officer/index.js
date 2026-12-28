@@ -21,7 +21,7 @@ export async function handle(request, env = Deno.env, send = fetch) {
   const key = env.get("SUPABASE_SERVICE_ROLE_KEY");
   const url = env.get("SUPABASE_URL");
   if (
-    !secret || secret.length < 24 || !url || !key || !env.get("ADMIN_ORIGIN")
+    !secret?.trim() || !url || !key || !env.get("ADMIN_ORIGIN")
   ) {
     return reply("Editor not configured", 503);
   }
