@@ -42,3 +42,22 @@ Deno.test("shared password and scoped writes", async () => {
   );
   assert.equal(calls, 2);
 });
+
+Deno.test("production and alias preflight", async () => {
+  for (
+    const origin of [
+      "https://causephilippines.com",
+      "https://www.causephilippines.com",
+      "https://cause-website-three.vercel.app",
+    ]
+  ) {
+    const res = await handle(
+      new Request("https://example.org", {
+        method: "OPTIONS",
+        headers: { origin },
+      }),
+      { get: () => "https://cause-website-three.vercel.app" },
+    );
+    assert.equal(res.headers.get("Access-Control-Allow-Origin"), origin);
+  }
+});

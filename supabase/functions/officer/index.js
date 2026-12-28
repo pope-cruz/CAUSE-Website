@@ -6,33 +6,54 @@ const fields =
     .split(",");
 const columns = ["id", "updated_at", ...fields].join(",");
 
+const failures = new Map();
 export async function handle(request, env = Deno.env, send = fetch) {
+  const origin = request.headers.get("origin") || "";
+  const allowed = [
+    "https://causephilippines.com",
+    "https://www.causephilippines.com",
+    env.get("ADMIN_ORIGIN"),
+  ];
   const headers = {
-    "Access-Control-Allow-Origin": env.get("ADMIN_ORIGIN") || "null",
+    Vary: "Origin",
+    "Access-Control-Allow-Origin": allowed.includes(origin)
+      ? origin
+      : allowed[0],
     "Access-Control-Allow-Headers": "content-type, apikey, authorization",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Cache-Control": "no-store",
   };
   const reply = (body, status = 200) =>
     Response.json(body, { headers, status });
+  if (origin && !allowed.includes(origin)) return reply("Invalid origin", 403);
   if (request.method === "OPTIONS") return new Response(null, { headers });
   if (request.method !== "POST") return reply("POST required", 405);
   const secret = env.get("ADMIN_PASSWORD");
   const key = env.get("SUPABASE_SERVICE_ROLE_KEY");
   const url = env.get("SUPABASE_URL");
   if (
-    !secret?.trim() || !url || !key || !env.get("ADMIN_ORIGIN")
+    !secret?.trim() || !url || !key
   ) {
     return reply("Editor not configured", 503);
   }
   try {
     const { password, row } = await request.json();
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0] ||
+      "unknown";
+    const now = Date.now(),
+      recent = (failures.get(ip) || []).filter((t) => now - t < 60000);
+    if (recent.length >= 10) {
+      return reply("Please wait one minute before retrying.", 429);
+    }
     if (
       typeof password !== "string" ||
       !timingSafeEqual(digest(password), digest(secret))
     ) {
+      if (failures.size > 5000) failures.clear();
+      failures.set(ip, [...recent, now]);
       return reply("Incorrect password", 401);
     }
+    failures.delete(ip);
     const target = new URL("/rest/v1/mentors", url);
     target.searchParams.set("select", columns);
     const options = {
