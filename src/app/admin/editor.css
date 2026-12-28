@@ -1,0 +1,45 @@
+.officer {
+  max-width: 44rem;
+  margin: 4rem auto;
+  padding: 1.5rem;
+  font: 1rem/1.5 system-ui;
+  background: #18222e;
+  color: white;
+  border-radius: 1rem;
+}
+.officer h1,
+.officer legend {
+  font-size: 1.75rem;
+  font-weight: 650;
+}
+.officer label,
+.officer fieldset,
+.officer p {
+  display: block;
+  margin-top: 1.25rem;
+}
+.officer :is(input:not([type=checkbox]),textarea,select) {
+  display: block;
+  width: 100%;
+  background: #101820;
+  color: white;
+  padding: .7rem;
+  border: 1px solid #728296;
+  border-radius: .4rem;
+}
+.officer input[type=checkbox] {
+  margin-left: 1rem;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.officer button {
+  background: #91dbff;
+  color: #101820;
+  padding: .6rem 1rem;
+  border-radius: .5rem;
+  margin-top: 1rem;
+  cursor: pointer;
+}
+.officer button:disabled {
+  opacity: .55;
+}
